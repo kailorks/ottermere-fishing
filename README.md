@@ -6,13 +6,13 @@
 
 **A fishing day, dawn to lamplight.** Bramble the otter rows the skiff *Pebble* out on Ottermere and fishes from 05:00 until the pier lamps go out at 23:30. Everything is drawn and synthesised in code: no image or sound files, no network.
 
-![Dusk at the Sunken Bridge: a Needle Pike on the line, the day's ledger beside the water](screenshots/1-fight.jpg)
+![Dusk at the Sunken Bridge: a Needle Pike leaps on the line, the day's ledger beside the water](screenshots/1-fight.jpg)
 
 ## How it plays
 
 - **Cast:** hold the mouse to swing the power meter, release to throw. The rod sets the reach (a marked band on the water), the lure sets how deep and how far off fish notice it.
 - **Read the float:** nibbles only twitch it. Strike (click or Space) when it **plunges** under a bold **!**. Strike early and the fish spooks; too late and it steals the bait.
-- **Fight:** a hooked fish alternates **runs**, **rests** and **head-shakes**. Every run is telegraphed: the fish **turns** and thrashes for half a second first (an orange cue and a tick). Hold to reel while it rests; let go on the turn and through the run, or the line snaps (cranking against a run doubles the strain, and only the heron rod can take it); leave the line idle while it rests and it throws the hook. The tension gauge, the rod's bend and the line's colour all show the strain.
+- **Fight:** a hooked fish alternates **runs**, **rests** and **head-shakes**. Near the surface a fish may **leap** clear of the water: hold on, don't crank. Every run is telegraphed: the fish **turns** and thrashes for half a second first (an orange cue and a tick). Hold to reel while it rests; let go on the turn and through the run, or the line snaps (cranking against a run doubles the strain, and only the heron rod can take it); leave the line idle while it rests and it throws the hook. The tension gauge, the rod's bend and the line's colour all show the strain.
 - **Spots and times:** four spots (Reedbank Shallows, Sunken Bridge, Coldspring Deep, Lantern Pier), each with its own depth, bed and fish. Ten species feed at their own hours: pike at dawn and dusk, trout in the cold morning, eels and the rare Moonscale only by lamplight. The map (M) shows rowing times and a feeding chart.
 - **Weather:** each day draws its weather, forecast on the evening's market board. **Overcast** keeps the pike hunting all day; **drizzle** rings the water and brings trout up all day; **lake mist** wakes the eels and catfish by daylight and lets the glow jig shine as if it were night. The map's feeding chart marks who the weather has woken.
 - **Depth:** W/S (or the wheel) sets the hook depth on the dial at the edge of the water; each species swims its own band.

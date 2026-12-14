@@ -1,5 +1,5 @@
 [
-  { "name": "1-fight.jpg", "query": "?shot=fight&seed=3" },
+  { "name": "1-fight.jpg", "query": "?shot=leap&seed=3" },
   { "name": "2-bite.jpg", "query": "?shot=bite&seed=5" },
   { "name": "3-card.jpg", "query": "?shot=card&seed=4" },
   { "name": "4-map.jpg", "query": "?shot=map&seed=3" }

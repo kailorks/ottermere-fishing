@@ -192,6 +192,8 @@ export function tick(g, dt, input) {
       if (g.fight.changed) {
         g.fight.changed = false;
         if (g.fight.mode === 'turn') { sfx('tick'); splash(g.particles, fish.x, 0.25, g.rng.next); }
+        if (g.fight.mode === 'leap') { sfx('splash'); splash(g.particles, fish.x, 0.8, g.rng.next); }
+        if (g.fight.prevMode === 'leap') { sfx('splash'); splash(g.particles, fish.x, 1.1, g.rng.next); }
       }
       if (out === 'landed') {
         const entry = recordCatch(g.ledger, g.journal, fish, g.minutes, g.spotId);

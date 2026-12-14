@@ -61,7 +61,7 @@ function settle(g, seconds) {
 }
 
 const SCENES = {
-  // The cover: dusk at the Sunken Bridge, a Needle Pike on the line mid-run, the day's ledger filling up.
+  // Dusk at the Sunken Bridge, a Needle Pike on the line mid-run, the day's ledger filling up.
   fight(seed) {
     const g = setup(seed, { day: 3, spot: 'bridge', minutes: hm(18, 46), rod: 'ash', lure: 'spoon',
       owned: { rods: ['reed', 'ash'], lures: ['worm', 'dough', 'spoon'] } });
@@ -93,6 +93,27 @@ const SCENES = {
     ripple(g.particles, pike.x - 60, 0.8, 0.3);
     g.particles.ripples.forEach((r) => (r.age += 0.35));
     g.notice = { text: 'Fish on! A Needle Pike.', colour: '#9af0b0', t: 0.4 };
+    return g;
+  },
+
+  // The cover: the same pike later in the fight, clear of the water mid-leap against the sunset.
+  leap(seed) {
+    const g = SCENES.fight(seed);
+    const f = g.fight;
+    const pike = f.fish;
+    f.dist = 262;
+    pike.x = SKIFF_X + 70 + f.dist;
+    pike.y = SURFACE_Y + 40;
+    f.mode = 'leap';
+    f.modeLen = 1;
+    f.modeT = 0.56;
+    f.tension = 0.74;
+    f.stamina = 0.46;
+    f.leapFrom = SURFACE_Y + 40;
+    for (let i = 0; i < 2; i++) tick(g, 1 / 60, { press: false, held: false });
+    splash(g.particles, pike.x, 0.9, g.rng.next);
+    g.particles.drops.forEach((d) => { d.x += d.vx * 0.25; d.y += d.vy * 0.25 + 20; });
+    g.notice = null;
     return g;
   },
 

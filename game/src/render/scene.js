@@ -133,14 +133,19 @@ function drawCastLine(ctx, g, tip, lure, pal, t) {
 
 function drawFightLine(ctx, g, tip, fish, t) {
   const f = g.fight;
-  const mouth = { x: fish.x - fish.len * 0.45, y: fish.y };
+  const tilt = fish.tilt || 0;
+  const mouth = { x: fish.x - Math.cos(tilt) * fish.len * 0.45, y: fish.y - Math.sin(tilt) * fish.len * 0.45 };
   const entry = { x: mouth.x - (mouth.y - SURFACE_Y) * 0.35, y: SURFACE_Y };
   const sag = Math.max(0, 40 * (1 - f.tension * 1.6));
   const shake = f.tension > 0.75 ? (f.tension - 0.75) * 10 : 0;
-  drawLineSegment(ctx, tip, entry, sag, f.tension, t, shake);
-  drawLineSegment(ctx, entry, mouth, sag * 0.2, f.tension, t, shake * 0.5);
+  const airborne = mouth.y < SURFACE_Y + 4;
+  if (airborne) drawLineSegment(ctx, tip, mouth, sag, f.tension, t, shake);
+  else {
+    drawLineSegment(ctx, tip, entry, sag, f.tension, t, shake);
+    drawLineSegment(ctx, entry, mouth, sag * 0.2, f.tension, t, shake * 0.5);
+  }
   // Spray where the line cuts the surface when it is tight.
-  if (f.tension > 0.45) {
+  if (f.tension > 0.45 && !airborne) {
     const k = Math.min(1, (f.tension - 0.45) / 0.45);
     // Foam where the line slices the water, and on a run a fan of spray thrown off the taut line.
     ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.4 * k})`;
@@ -167,9 +172,23 @@ function drawFightLine(ctx, g, tip, fish, t) {
   halo.addColorStop(1, 'rgba(210,240,255,0)');
   ctx.fillStyle = halo;
   ctx.fillRect(fish.x - fish.len, fish.y - fish.len, fish.len * 2, fish.len * 2);
-  drawFish(ctx, fish.species, fish.x, fish.y, fish.len * 1.08, fish.phase, {
-    facing: -1, wag: f.mode === 'rest' ? 0.6 : f.mode === 'turn' ? 2.8 : 1.8, mouthOpen: true,
+  ctx.save();
+  ctx.translate(fish.x, fish.y);
+  ctx.rotate(tilt);
+  drawFish(ctx, fish.species, 0, 0, fish.len * 1.08, fish.phase, {
+    facing: -1, wag: f.mode === 'rest' ? 0.6 : f.mode === 'turn' || f.mode === 'leap' ? 2.8 : 1.8, mouthOpen: true,
   });
+  ctx.restore();
+  // Water streams off a leaping fish.
+  if (fish.y < SURFACE_Y) {
+    ctx.fillStyle = 'rgba(225,245,255,0.75)';
+    for (let i = 0; i < 9; i++) {
+      const p = (t * 3 + i * 0.37) % 1;
+      ctx.beginPath();
+      ctx.arc(fish.x + (i - 4) * fish.len * 0.09, fish.y + 8 + p * 46, 2.2 * (1 - p) + 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
   drawLure(ctx, lureOf(g), mouth.x - 4, mouth.y - 2, t);
 }
 
