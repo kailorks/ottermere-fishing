@@ -1,5 +1,5 @@
-// The side panel beside the lake: today's catch ledger with each fish's weight and price, what the day is worth,
-// the purse, what is biting here now, and the tackle in hand.
+// The side panel beside the lake: today's catch ledger with each fish's weight and price, the fishmonger's orders,
+// what the day is worth, the purse, what is biting here now, and the tackle in hand.
 import { PANEL } from '../config.js';
 import { paletteAt, formatClock } from '../world/clock.js';
 import { bitingAt } from '../world/spots.js';
@@ -30,7 +30,7 @@ export function drawLedgerPanel(ctx, g) {
   // Ruled lines.
   ctx.strokeStyle = 'rgba(120,150,190,0.18)';
   ctx.lineWidth = 1;
-  for (let y = 98; y < 452; y += 42) {
+  for (let y = 98; y < 362; y += 42) {
     ctx.beginPath();
     ctx.moveTo(px + 8, y);
     ctx.lineTo(px + pw - 8, y);
@@ -43,8 +43,8 @@ export function drawLedgerPanel(ctx, g) {
   ctx.fillStyle = '#b4472e';
   ctx.fillRect(px + 16, 56, pw - 32, 2.5);
 
-  // Catch rows, newest last; the most recent eight show.
-  const rows = L.catches.slice(-8);
+  // Catch rows, newest last; the most recent seven show.
+  const rows = L.catches.slice(-7);
   const hidden = L.catches.length - rows.length;
   let y = 64;
   if (rows.length === 0) {
@@ -57,14 +57,17 @@ export function drawLedgerPanel(ctx, g) {
     const ry = y + 14;
     drawFishIcon(ctx, c.species, px + 44, ry + 18, c.species.look.tail === 'eel' ? 64 : 54);
     text(ctx, c.species.name, px + 82, ry + 16, 16, INK, { weight: 'bold' });
-    text(ctx, `${c.kg.toFixed(2)} kg · ${c.cm} cm${c.isNew ? '  ★ new' : ''}`, px + 82, ry + 34, 13.5, c.isNew ? '#a5481c' : '#6a5238');
-    text(ctx, `+${c.value}`, px + pw - 30, ry + 26, 19, '#7a4a0a', { align: 'right', weight: 'bold' });
+    const tag = c.bonus ? '  ✓ order' : c.isNew ? '  ★ new' : '';
+    text(ctx, `${c.kg.toFixed(2)} kg · ${c.cm} cm${tag}`, px + 82, ry + 34, 13.5, c.bonus ? '#2f7a3a' : c.isNew ? '#a5481c' : '#6a5238');
+    text(ctx, `+${c.value + (c.bonus || 0)}`, px + pw - 30, ry + 26, 19, c.bonus ? '#2f7a3a' : '#7a4a0a', { align: 'right', weight: 'bold' });
     coin(ctx, px + pw - 19, ry + 20, 7);
     y += 42;
   }
 
+  drawOrders(ctx, L.orders || [], px, pw, g);
+
   // Totals.
-  const ty = 452;
+  const ty = 444;
   roundRect(ctx, px + 10, ty, pw - 20, 96, 10);
   ctx.fillStyle = 'rgba(122,74,10,0.1)';
   ctx.fill();
@@ -80,7 +83,7 @@ export function drawLedgerPanel(ctx, g) {
   // What bites here now.
   const spot = spotOf(g);
   const pal = paletteAt(g.minutes);
-  const by = 566;
+  const by = 556;
   text(ctx, `${spot.name} · ${spot.depth} m`, px + 16, by, 16, INK, { weight: 'bold' });
   text(ctx, `${pal.name} · ${weatherNow().name}: biting now`, px + 16, by + 20, 13.5, '#6a5238');
   const biting = bitingAt(spot.id, g.minutes, g.lureId).slice(0, 3);
@@ -112,4 +115,23 @@ export function drawLedgerPanel(ctx, g) {
   text(ctx, `Line ${Math.round(rod.strength * 4)} kg`, px + pw - 16, gy + 38, 14.5, '#2f5f7a', { align: 'right' });
   text(ctx, 'Hold click: cast · Click: strike · Hold: reel', px + pw / 2, gy + 64, 12.5, '#7a6448', { align: 'center' });
   text(ctx, 'W/S depth · Q/E lure · M map · T tackle · J journal', px + pw / 2, gy + 81, 12.5, '#7a6448', { align: 'center' });
+}
+
+/** The fishmonger's two orders for the day: the fish, its minimum weight and the bonus, ticked once filled. */
+function drawOrders(ctx, orders, px, pw, g) {
+  const oy = 370;
+  roundRect(ctx, px + 10, oy, pw - 20, 66, 8);
+  ctx.fillStyle = 'rgba(47,95,122,0.09)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(47,95,122,0.35)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  text(ctx, "FISHMONGER'S ORDERS · bonus coins", px + 22, oy + 17, 12, '#2f5f7a', { weight: 'bold' });
+  orders.slice(0, 2).forEach((o, i) => {
+    const yy = oy + 37 + i * 22;
+    const known = !!g.journal[o.species.id];
+    drawFishIcon(ctx, o.species, px + 38, yy - 4, o.species.look.tail === 'eel' ? 40 : 32, known ? {} : { silhouette: 'rgba(40,30,20,0.5)' });
+    text(ctx, `${o.species.name} ≥ ${o.minKg.toFixed(1)} kg`, px + 62, yy, 13.5, o.filled ? '#2f7a3a' : INK, { weight: 'bold' });
+    text(ctx, o.filled ? `✓ +${o.bonus}c` : `+${o.bonus}c`, px + pw - 22, yy, 14, o.filled ? '#2f7a3a' : '#8a4f06', { align: 'right', weight: 'bold' });
+  });
 }

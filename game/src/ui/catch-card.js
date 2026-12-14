@@ -43,6 +43,7 @@ export function drawCatchCard(ctx, g) {
   coin(ctx, x + w - 52, by + 100, 11);
   text(ctx, 'market price', x + w - 96, by + 130, 14, '#6a5238', { align: 'center' });
 
+  if (c.bonus) text(ctx, `ORDER FILLED · +${c.bonus}c bonus from the fishmonger`, x + w / 2, y + h - 58, 15, '#2f7a3a', { align: 'center', weight: 'bold' });
   text(ctx, `${c.species.blurb}`, x + w / 2, y + h - 34, 15, '#5a4630', { align: 'center' });
   text(ctx, `${SPOT_BY_ID[c.spotId].name} · ${formatClock(c.minutes)} · click to keep fishing`, x + w / 2, y + h - 14, 13, '#8a7458', { align: 'center' });
   ctx.globalAlpha = 1;

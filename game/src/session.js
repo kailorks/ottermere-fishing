@@ -8,6 +8,7 @@ import { chargePower, startCast, updateCast } from './gear/cast.js';
 import { stockSpot, updateFish, makeFish } from './fish/fish-ai.js';
 import { startFight, updateFight } from './fish/fight.js';
 import { newLedger, recordCatch } from './economy/ledger.js';
+import { dailyOrders } from './economy/orders.js';
 import { makeParticles, updateParticles, splash, ripple, bubble, popText } from './render/particles.js';
 import { sfx } from './audio/sound-synth.js';
 import { setWeather, rollWeather, weatherNow } from './world/weather.js';
@@ -26,6 +27,7 @@ export function newGame(seed = 1) {
   // Day one is always clear; every later day draws its weather, forecast the evening before.
   setWeather('clear');
   game.forecast = rollWeather(rng);
+  game.ledger.orders = dailyOrders(makeRng(seed * 977 + 131), 1);
   game.fish = stockSpot(SPOT_BY_ID[game.spotId], game.minutes, rng);
   return game;
 }
@@ -71,6 +73,8 @@ export function nextDay(g) {
   g.day += 1;
   g.minutes = DAY_START + 30;
   g.ledger = newLedger(g.day);
+  // Orders come from their own seeded stream, so the lake's fish are the same whatever the fishmonger wants.
+  g.ledger.orders = dailyOrders(makeRng(g.seed * 977 + g.day * 131), g.day);
   g.weatherId = g.forecast;
   const w = setWeather(g.weatherId);
   g.forecast = rollWeather(g.rng);
@@ -197,11 +201,16 @@ export function tick(g, dt, input) {
       }
       if (out === 'landed') {
         const entry = recordCatch(g.ledger, g.journal, fish, g.minutes, g.spotId);
-        g.coins += entry.value;
+        g.coins += entry.value + entry.bonus;
         g.landing = { entry, fish, t: 0 };
         g.phase = 'landing';
         splash(g.particles, fish.x, 1, g.rng.next);
         popText(g.particles, fish.x, SURFACE_Y - 60, `+${entry.value}c`);
+        if (entry.bonus) {
+          popText(g.particles, fish.x, SURFACE_Y - 96, `order filled +${entry.bonus}c`, '#9af0b0');
+          notify(g, `Order filled: the fishmonger pays +${entry.bonus}c for that ${fish.species.name}!`, '#9af0b0');
+          sfx('coin');
+        }
         sfx('splash');
       } else if (out === 'snapped') {
         g.ledger.snapped += 1;

@@ -51,7 +51,8 @@ export function drawDaySummary(ctx, g) {
   text(ctx, "DAY'S WORTH", BOX.x + 60, BOX.y + 480, 18, '#6a5238', { weight: 'bold' });
   text(ctx, `${L.worth}`, BOX.x + 470, BOX.y + 486, 42, '#8a4f06', { align: 'right', weight: 'bold' });
   coin(ctx, BOX.x + 488, BOX.y + 472, 12);
-  text(ctx, `${L.catches.length} fish landed · ${L.lost} thrown · ${L.snapped} snapped lines`, BOX.x + 60, BOX.y + 512, 15, '#6a5238');
+  const filled = (L.orders || []).filter((o) => o.filled).length;
+  text(ctx, `${L.catches.length} fish landed · ${L.lost} thrown · ${L.snapped} snapped · orders ${filled}/${(L.orders || []).length} (+${L.bonus || 0}c)`, BOX.x + 60, BOX.y + 512, 15, '#6a5238');
 
   // Coins by hour.
   const cx = BOX.x + 540;

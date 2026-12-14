@@ -1,8 +1,9 @@
 // The day's ledger: every fish landed with its weight, length and market price, and what the day was worth.
 import { valueOf, lengthCm } from '../fish/species.js';
+import { fillOrder } from './orders.js';
 
 export function newLedger(day) {
-  return { day, catches: [], lost: 0, snapped: 0, worth: 0 };
+  return { day, catches: [], lost: 0, snapped: 0, worth: 0, orders: [], bonus: 0 };
 }
 
 export function recordCatch(ledger, journal, fish, minutes, spotId) {
@@ -18,8 +19,12 @@ export function recordCatch(ledger, journal, fish, minutes, spotId) {
     isNew: !journal[sp.id],
     isRecord: !journal[sp.id] || fish.kg > journal[sp.id].bestKg,
   };
+  // A fish that fills one of the fishmonger's orders earns its bonus on top of the market price.
+  const order = fillOrder(ledger.orders, sp, fish.kg);
+  entry.bonus = order ? order.bonus : 0;
+  ledger.bonus = (ledger.bonus || 0) + entry.bonus;
   ledger.catches.push(entry);
-  ledger.worth += entry.value;
+  ledger.worth += entry.value + entry.bonus;
   const j = journal[sp.id] || { count: 0, bestKg: 0, firstDay: ledger.day, spots: {} };
   j.count += 1;
   j.bestKg = Math.max(j.bestKg, fish.kg);
@@ -37,7 +42,7 @@ export function worthByHour(ledger) {
   const hours = {};
   for (const c of ledger.catches) {
     const h = Math.floor(c.minutes / 60);
-    hours[h] = (hours[h] || 0) + c.value;
+    hours[h] = (hours[h] || 0) + c.value + (c.bonus || 0);
   }
   return hours;
 }

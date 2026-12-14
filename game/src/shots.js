@@ -4,6 +4,7 @@ import { newGame, tick } from './session.js';
 import { makeFish, stockSpot } from './fish/fish-ai.js';
 import { startFight } from './fish/fight.js';
 import { recordCatch } from './economy/ledger.js';
+import { makeOrder } from './economy/orders.js';
 import { SPECIES_BY_ID } from './fish/species.js';
 import { SPOT_BY_ID } from './world/spots.js';
 import { startCast } from './gear/cast.js';
@@ -16,7 +17,7 @@ const hm = (h, m = 0) => h * 60 + m;
 
 function land(g, id, kg, minutes, spot) {
   const e = recordCatch(g.ledger, g.journal, { species: SPECIES_BY_ID[id], kg }, minutes, spot);
-  g.coins += e.value;
+  g.coins += e.value + e.bonus;
   return e;
 }
 
@@ -34,16 +35,17 @@ function history(g, days) {
     g.history.push({ day: d, worth: g.ledger.worth - before, count: g.ledger.catches.length - n });
   }
   g.day = days;
-  g.ledger = { day: days, catches: [], lost: 0, snapped: 0, worth: 0 };
+  g.ledger = { day: days, catches: [], lost: 0, snapped: 0, worth: 0, orders: [], bonus: 0 };
 }
 
-function setup(seed, { day, spot, minutes, rod, lure, owned, weather = 'clear', forecast = 'clear' }) {
+function setup(seed, { day, spot, minutes, rod, lure, owned, weather = 'clear', forecast = 'clear', orders = [] }) {
   const g = newGame(seed);
   g.mode = 'fish';
   g.weatherId = weather;
   g.forecast = forecast;
   setWeather(weather);
   history(g, day);
+  g.ledger.orders = orders.map(([id, kg]) => makeOrder(SPECIES_BY_ID[id], kg));
   g.spotId = spot;
   g.minutes = minutes;
   g.rodId = rod;
@@ -64,6 +66,7 @@ const SCENES = {
   // Dusk at the Sunken Bridge, a Needle Pike on the line mid-run, the day's ledger filling up.
   fight(seed) {
     const g = setup(seed, { day: 3, spot: 'bridge', minutes: hm(18, 46), rod: 'ash', lure: 'spoon',
+      orders: [['ghost-carp', 5.0], ['needle-pike', 3.5]],
       owned: { rods: ['reed', 'ash'], lures: ['worm', 'dough', 'spoon'] } });
     for (const [id, kg, m, s] of [
       ['reed-perch', 0.74, hm(5, 52), 'reeds'], ['copper-sunfish', 0.42, hm(9, 31), 'reeds'], ['reed-perch', 0.58, hm(10, 4), 'reeds'],
@@ -120,6 +123,7 @@ const SCENES = {
   // The bite: dawn mist at Coldspring Deep, a Spring Trout takes and the float plunges.
   bite(seed) {
     const g = setup(seed, { day: 2, spot: 'spring', minutes: hm(6, 12), rod: 'ash', lure: 'worm', weather: 'mist',
+      orders: [['ember-char', 1.8], ['spring-trout', 1.5]],
       owned: { rods: ['reed', 'ash'], lures: ['worm', 'dough'] } });
     land(g, 'spring-trout', 1.34, hm(5, 41), 'spring');
     land(g, 'ember-char', 1.92, hm(5, 58), 'spring');
@@ -154,6 +158,7 @@ const SCENES = {
   // A landed Moonscale at Lantern Pier by lamplight: the catch card with its weight, length and price.
   card(seed) {
     const g = setup(seed, { day: 4, spot: 'pier', minutes: hm(21, 48), rod: 'heron', lure: 'jig',
+      orders: [['mudwhisker', 5.0], ['moonscale', 1.8]],
       owned: { rods: ['reed', 'ash', 'heron'], lures: ['worm', 'dough', 'spoon', 'jig'] } });
     for (const [id, kg, m, s] of [
       ['spring-trout', 1.48, hm(6, 2), 'spring'], ['ember-char', 2.31, hm(7, 15), 'spring'], ['reed-perch', 0.66, hm(10, 40), 'reeds'],
@@ -210,7 +215,8 @@ const SCENES = {
 
   // An ordinary noon at the shallows before a cast: the rod's reach band and the hook-depth line.
   play(seed) {
-    const g = setup(seed, { day: 1, spot: 'reeds', minutes: hm(12, 10), rod: 'reed', lure: 'worm', owned: { rods: ['reed'], lures: ['worm'] } });
+    const g = setup(seed, { day: 1, spot: 'reeds', minutes: hm(12, 10), rod: 'reed', lure: 'worm', owned: { rods: ['reed'], lures: ['worm'] },
+      orders: [['copper-sunfish', 0.3], ['reed-perch', 0.7]] });
     land(g, 'reed-perch', 0.52, hm(6, 30), 'reeds');
     land(g, 'copper-sunfish', 0.33, hm(10, 2), 'reeds');
     g.depth = 1.5;

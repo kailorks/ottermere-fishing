@@ -17,6 +17,7 @@
 - **Weather:** each day draws its weather, forecast on the evening's market board. **Overcast** keeps the pike hunting all day; **drizzle** rings the water and brings trout up all day; **lake mist** wakes the eels and catfish by daylight and lets the glow jig shine as if it were night. The map's feeding chart marks who the weather has woken.
 - **Depth:** W/S (or the wheel) sets the hook depth on the dial at the edge of the water; each species swims its own band.
 - **Gear:** Heron & Hook Tackle (T) sells three rods (reach, line strength, reel speed, flex) and five lures (worm, honey dough, silver spoon, mayfly, glow jig), each loved by different fish.
+- **Orders:** each morning the fishmonger posts two wanted fish with a minimum weight ("Needle Pike ≥ 3.5 kg") and pays a bonus on top of the market price when you land one. They sit in the ledger beside the water, so a day has a goal: pick the spot, hour, lure and depth for that fish.
 - **The day's worth:** every fish lands with a catch card (weight, length, market price) and goes into the catch ledger beside the water. At 23:30 the market board sells the day: coins by the hour, best catch, days so far. The journal (J) records every species.
 
 ## Run it
@@ -35,7 +36,7 @@ Screenshots: `node tools/shoot.mjs` renders the game's own `?shot=` scenes; `nod
 | `game/src/session.js` | the day clock and the cast, wait, strike, fight, land loop |
 | `game/src/fish/` | species table, fish behaviour (cruise, notice, nibble, bite), the fight model |
 | `game/src/gear/` | rods and lures, the cast and how a lure sinks |
-| `game/src/economy/` | catch ledger, tackle shop |
+| `game/src/economy/` | catch ledger, fishmonger's orders, tackle shop |
 | `game/src/world/` | spots, day-clock palette, day weather |
 | `game/src/render/` | sky, water, lake bed, shoreline, otter and skiff, line and float, fish painter, particles, rain and mist |
 | `game/src/ui/` | HUD, ledger panel, catch card, map, shop, journal, day summary, title |
