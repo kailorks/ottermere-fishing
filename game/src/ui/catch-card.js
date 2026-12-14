@@ -9,7 +9,7 @@ export function drawCatchCard(ctx, g) {
   const c = g.card.entry;
   const k = Math.min(1, g.card.t / 0.25);
   const w = 560;
-  const h = 360;
+  const h = 400;
   const x = SCENE.w / 2 - w / 2;
   const y = TOP_BAR_H + 40 + (1 - k) * 40;
   ctx.globalAlpha = k;
@@ -24,16 +24,16 @@ export function drawCatchCard(ctx, g) {
   ctx.fill();
   text(ctx, ribbon, x + w / 2, y + 9, 22, '#fff7e0', { align: 'center', weight: 'bold' });
 
-  text(ctx, c.species.name, x + w / 2, y + 62, 34, INK, { align: 'center', weight: 'bold' });
+  text(ctx, c.species.name, x + w / 2, y + 60, 34, INK, { align: 'center', weight: 'bold' });
   // The fish at size over a measuring board.
-  const by = y + 150;
+  const by = y + 178;
   roundRect(ctx, x + 40, by + 34, w - 80, 22, 4);
   ctx.fillStyle = '#d9b77a';
   ctx.fill();
   ctx.fillStyle = '#6a4a22';
   for (let i = 0; i <= 20; i++) ctx.fillRect(x + 48 + i * ((w - 96) / 20), by + 34, 1.5, i % 5 === 0 ? 12 : 6);
-  const len = Math.min(w - 120, 150 + c.cm * 4.2);
-  drawFish(ctx, c.species, x + w / 2, by, len, g.t * 2, { wag: 0.6 });
+  const len = Math.min(w - 150, 170 + c.cm * 3.2);
+  drawFish(ctx, c.species, x + w / 2, by + 4, len * (c.species.look.ratio > 0.4 ? 0.82 : 1), g.t * 2, { wag: 0.6 });
 
   text(ctx, `${c.kg.toFixed(2)} kg`, x + 90, by + 110, 30, INK, { align: 'center', weight: 'bold' });
   text(ctx, 'weight', x + 90, by + 130, 14, '#6a5238', { align: 'center' });

@@ -122,8 +122,8 @@ function drawCastMeter(ctx, g) {
 function drawFightGauge(ctx, g) {
   const f = g.fight;
   const sp = f.fish.species;
-  const x = 24;
-  const y = TOP_BAR_H + 14;
+  const x = SCENE.w - 446;
+  const y = TOP_BAR_H + 12;
   roundRect(ctx, x, y, 420, 112, 12);
   ctx.fillStyle = 'rgba(14,18,30,0.72)';
   ctx.fill();
@@ -171,8 +171,8 @@ function drawNotice(ctx, g) {
   ctx.globalAlpha = Math.max(0, a);
   ctx.font = `bold 19px ${SERIF}`;
   const w = ctx.measureText(g.notice.text).width + 40;
-  const x = SCENE.w / 2 - w / 2 + (g.phase === 'fight' ? 120 : 0);
-  const y = g.phase === 'fight' ? TOP_BAR_H + 140 : TOP_BAR_H + 16;
+  const x = g.phase === 'fight' ? SCENE.w - 26 - w : SCENE.w / 2 - w / 2;
+  const y = g.phase === 'fight' ? TOP_BAR_H + 136 : TOP_BAR_H + 16;
   roundRect(ctx, x, y, w, 36, 18);
   ctx.fillStyle = 'rgba(14,18,30,0.75)';
   ctx.fill();

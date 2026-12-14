@@ -7,7 +7,7 @@ import { bedY } from '../render/lakebed.js';
 export const BITE_WINDOW = 0.8;
 
 function fishLen(sp, kg) {
-  const base = sp.look.tail === 'eel' ? 120 : 70;
+  const base = sp.look.tail === 'eel' ? 150 : 92;
   return base * Math.cbrt(kg / ((sp.kg[0] + sp.kg[1]) / 2)) * (0.85 + sp.look.ratio * 0.3) + 12;
 }
 
@@ -77,9 +77,9 @@ export function updateFish(fish, spot, lureState, minutes, night, rng, dt) {
         const d = Math.hypot(m.x - lureState.x, m.y - lureState.y);
         const taste = sp.lures[lureState.lure.id] || 0;
         const glow = lureState.lure.glow && night ? 1.7 : 1;
-        const sense = 110 * lureState.lure.lure * glow;
+        const sense = 140 * lureState.lure.lure * glow;
         const hunger = appetiteAt(sp, minutes);
-        if (taste > 0 && hunger > 0 && d < sense && rng.chance(dt * 1.6 * taste * hunger)) {
+        if (taste > 0 && hunger > 0 && d < sense && rng.chance(dt * 2.2 * taste * hunger)) {
           f.state = 'curious';
           f.t = 0;
           f.nibbles = 1 + Math.floor(rng.next() * 3);

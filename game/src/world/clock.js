@@ -10,7 +10,7 @@ const KEYS = [
   { h: 16.5, name: 'Afternoon', skyTop: '#4a86cf', skyLow: '#f6d9a2', haze: '#fbe8c0', hill: ['#8a9a76', '#667f5c', '#475f40'], water: '#3a8aa0', deep: '#0d3445', light: 0.9, stars: 0 },
   { h: 18.6, name: 'Dusk', skyTop: '#3b3f86', skyLow: '#ff8a4c', haze: '#ffb36a', hill: ['#7a4f6e', '#57385a', '#3a2742'], water: '#3a5f80', deep: '#0b1a2c', light: 0.6, stars: 0.05 },
   { h: 20, name: 'Twilight', skyTop: '#1c1f52', skyLow: '#b45a78', haze: '#cf7a7e', hill: ['#3f2e52', '#2d2240', '#1e172e'], water: '#24405e', deep: '#060f1e', light: 0.35, stars: 0.5 },
-  { h: 21.5, name: 'Night', skyTop: '#080c22', skyLow: '#232a58', haze: '#323a6a', hill: ['#141b36', '#0e152b', '#0a0f20'], water: '#15324c', deep: '#030a16', light: 0.2, stars: 1 },
+  { h: 21.5, name: 'Night', skyTop: '#0a1030', skyLow: '#2c3570', haze: '#3d4680', hill: ['#1a2242', '#121a34', '#0c1226'], water: '#1d4466', deep: '#06142a', light: 0.26, stars: 1 },
   { h: 24, name: 'Night', skyTop: '#060a1c', skyLow: '#1a2147', haze: '#2b3160', hill: ['#121a33', '#0d1428', '#090f1e'], water: '#13304a', deep: '#030a15', light: 0.18, stars: 1 },
 ];
 

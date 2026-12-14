@@ -69,9 +69,9 @@ export function drawDaySummary(ctx, g) {
   const by = BOX.y + 360;
   text(ctx, 'BEST CATCH', cx, by, 15, INK, { weight: 'bold' });
   if (best) {
-    drawFish(ctx, best.species, cx + 110, by + 60, 190, 0.2, { wag: 0.4 });
-    text(ctx, best.species.name, cx + 230, by + 50, 19, INK, { weight: 'bold' });
-    text(ctx, `${best.kg.toFixed(2)} kg · ${best.cm} cm · ${best.value}c`, cx + 230, by + 74, 14, '#6a5238');
+    drawFish(ctx, best.species, cx + 150, by + 70, 170, 0.2, { wag: 0.4 });
+    text(ctx, best.species.name, cx + 150, by + 150, 19, INK, { weight: 'bold', align: 'center' });
+    text(ctx, `${best.kg.toFixed(2)} kg · ${best.cm} cm · ${best.value}c`, cx + 150, by + 172, 14, '#6a5238', { align: 'center' });
   }
 
   // Days so far.

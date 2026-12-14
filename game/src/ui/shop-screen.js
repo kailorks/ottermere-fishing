@@ -10,8 +10,8 @@ const BOX = { x: 30, y: TOP_BAR_H + 20, w: SCENE.w - 60, h: 720 };
 
 function cells() {
   const out = [];
-  RODS.forEach((r, i) => out.push({ kind: 'rod', item: r, x: BOX.x + 30 + i * 285, y: BOX.y + 120, w: 265, h: 220 }));
-  LURES.forEach((l, i) => out.push({ kind: 'lure', item: l, x: BOX.x + 30 + i * 171, y: BOX.y + 420, w: 160, h: 270 }));
+  RODS.forEach((r, i) => out.push({ kind: 'rod', item: r, x: BOX.x + 30 + i * 280, y: BOX.y + 120, w: 262, h: 262 }));
+  LURES.forEach((l, i) => out.push({ kind: 'lure', item: l, x: BOX.x + 30 + i * 168, y: BOX.y + 432, w: 158, h: 262 }));
   return out;
 }
 
@@ -25,7 +25,7 @@ export function drawShopScreen(ctx, g) {
   coin(ctx, BOX.x + BOX.w - 230, BOX.y + 44, 11);
   text(ctx, `${g.coins}`, BOX.x + BOX.w - 214, BOX.y + 52, 24, '#8a4f06', { weight: 'bold' });
   text(ctx, 'RODS: how far the cast flies, how much strain the line takes', BOX.x + 34, BOX.y + 110, 15, INK, { weight: 'bold' });
-  text(ctx, 'LURES: what bites, and how deep it fishes', BOX.x + 34, BOX.y + 410, 15, INK, { weight: 'bold' });
+  text(ctx, 'LURES: what bites, and how deep it fishes', BOX.x + 34, BOX.y + 422, 15, INK, { weight: 'bold' });
 
   for (const c of cells()) {
     const have = owns(g, c.kind, c.item.id);
@@ -51,7 +51,7 @@ export function drawShopScreen(ctx, g) {
         text(ctx, n, c.x + 14, c.y + 92 + i * 26, 13.5, '#5a4630');
         bar(ctx, c.x + 112, c.y + 82 + i * 26, 136, 11, k, '#c8902c', 'rgba(0,0,0,0.12)');
       });
-      text(ctx, r.blurb, c.x + 14, c.y + 192, 12.5, '#6a5238');
+      text(ctx, r.blurb, c.x + 14, c.y + 194, 12.5, '#6a5238');
     } else {
       const l = c.item;
       ctx.save();

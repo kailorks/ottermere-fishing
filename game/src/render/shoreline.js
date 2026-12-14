@@ -47,18 +47,41 @@ function drawBridgeArch(ctx, pal) {
   // A lone standing pier of the drowned bridge, far out.
   const stone = pal.night ? '#2c2d3a' : '#8c8476';
   const shade = pal.night ? '#1e1f2a' : '#6b6458';
+  const top = HORIZON_Y - 64;
+  const base = SURFACE_Y + 2;
   ctx.fillStyle = stone;
-  ctx.fillRect(720, HORIZON_Y - 46, 34, SURFACE_Y - HORIZON_Y + 46);
-  ctx.fillRect(838, HORIZON_Y - 30, 30, SURFACE_Y - HORIZON_Y + 30);
-  ctx.strokeStyle = stone;
-  ctx.lineWidth = 14;
   ctx.beginPath();
-  ctx.arc(796, HORIZON_Y - 22, 58, Math.PI * 1.02, Math.PI * 1.55);
-  ctx.stroke();
+  ctx.moveTo(690, base);
+  ctx.lineTo(690, top);
+  ctx.lineTo(842, top);
+  ctx.lineTo(852, top + 8);
+  ctx.lineTo(846, top + 16);
+  ctx.lineTo(858, top + 26);
+  ctx.lineTo(858, base);
+  ctx.lineTo(836, base);
+  ctx.lineTo(836, top + 58);
+  ctx.arc(774, top + 58, 62, 0, Math.PI, true);
+  ctx.lineTo(712, base);
+  ctx.closePath();
+  ctx.fill();
   ctx.fillStyle = shade;
-  ctx.fillRect(740, HORIZON_Y - 46, 14, SURFACE_Y - HORIZON_Y + 46);
+  ctx.fillRect(690, top, 168, 9);
+  ctx.fillRect(690, top + 9, 22, base - top - 9);
+  // Voussoir lines on the arch.
+  ctx.strokeStyle = shade;
+  ctx.lineWidth = 2;
+  for (let k = 1; k < 8; k++) {
+    const a = Math.PI + (k / 8) * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(774 + Math.cos(a) * 62, top + 58 + Math.sin(a) * 62);
+    ctx.lineTo(774 + Math.cos(a) * 82, top + 58 + Math.sin(a) * 82);
+    ctx.stroke();
+  }
   ctx.fillStyle = pal.night ? '#25402c' : '#5f8a48';
-  ctx.fillRect(716, HORIZON_Y - 50, 40, 6);
+  ctx.fillRect(690, top - 5, 120, 6);
+  // A broken stub further out.
+  ctx.fillStyle = stone;
+  ctx.fillRect(900, top + 40, 24, base - top - 40);
 }
 
 function drawPines(ctx, pal) {

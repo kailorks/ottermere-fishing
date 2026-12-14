@@ -6,6 +6,7 @@ const FUR = '#7a5134';
 const FUR_DARK = '#5a3a25';
 const BELLY = '#d2ab82';
 const HAT = '#f2c230';
+const SCALE = 1.3; // the otter, skiff and rod are drawn at this size
 
 export function skiffBob(t) {
   return { dy: Math.sin(t * 1.4) * 2.2, tilt: Math.sin(t * 1.1 + 0.6) * 0.018 };
@@ -20,6 +21,7 @@ export function drawAngler(ctx, t, rod, opts = {}) {
   ctx.save();
   ctx.translate(SKIFF_X, SURFACE_Y + dy);
   ctx.rotate(tilt);
+  ctx.scale(SCALE, SCALE);
 
   // Lantern pole at the stern.
   ctx.strokeStyle = '#3b2a1e';
@@ -167,7 +169,7 @@ export function drawAngler(ctx, t, rod, opts = {}) {
   // Rod tip in scene space.
   const c = Math.cos(tilt);
   const s = Math.sin(tilt);
-  return { x: SKIFF_X + tip.x * c - tip.y * s, y: SURFACE_Y + dy + tip.x * s + tip.y * c };
+  return { x: SKIFF_X + (tip.x * c - tip.y * s) * SCALE, y: SURFACE_Y + dy + (tip.x * s + tip.y * c) * SCALE };
 }
 
 function drawRod(ctx, base, rod) {
@@ -178,8 +180,8 @@ function drawRod(ctx, base, rod) {
   const bend = Math.min(1, rod.bend || 0);
   let tip = straight;
   if (rod.pullX !== undefined) {
-    const px = rod.pullX - SKIFF_X;
-    const py = rod.pullY - SURFACE_Y;
+    const px = (rod.pullX - SKIFF_X) / SCALE;
+    const py = (rod.pullY - SURFACE_Y) / SCALE;
     const dx = px - straight.x;
     const dyy = py - straight.y;
     const d = Math.hypot(dx, dyy) || 1;

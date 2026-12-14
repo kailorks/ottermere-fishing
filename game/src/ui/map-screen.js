@@ -113,8 +113,9 @@ function drawFeedingTable(ctx, g) {
   const sx = x + 150;
   const sw = w - 150;
   const hx = (h) => sx + ((h - 5) / 18.5) * sw;
+  y += 16;
   for (const h of [6, 12, 18, 23]) text(ctx, `${h}:00`, hx(h), y, 12, '#6a5238', { align: 'center' });
-  y += 12;
+  y += 2;
   const nowX = hx(g.minutes / 60);
   for (const s of SPECIES) {
     const known = !!g.journal[s.id];

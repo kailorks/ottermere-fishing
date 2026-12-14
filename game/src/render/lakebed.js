@@ -25,6 +25,12 @@ export function drawLakebed(ctx, spot, pal, t) {
   g.addColorStop(1, dark);
   ctx.fillStyle = g;
   ctx.fill();
+  // Sunlit rim along the top of the bed.
+  ctx.strokeStyle = `rgba(255,236,180,${0.18 + 0.25 * pal.light})`;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let x = 0; x <= SCENE.w; x += 10) x ? ctx.lineTo(x, bedY(spot, x) + 1) : ctx.moveTo(x, bedY(spot, x) + 1);
+  ctx.stroke();
 
   // Pebbles and stones.
   for (let i = 0; i < 40; i++) {
@@ -43,14 +49,16 @@ export function drawLakebed(ctx, spot, pal, t) {
 
   drawWeeds(ctx, spot, t, weed, 0.9, 7, 1);
 
-  // Dim with depth light.
-  ctx.fillStyle = `rgba(0,10,20,${0.35 * (1 - pal.light)})`;
+  // Dim with depth light, toward the deep-water colour after dark.
+  ctx.globalAlpha = 0.65 * (1 - pal.light);
+  ctx.fillStyle = pal.deep;
   ctx.beginPath();
   ctx.moveTo(0, VIEW_H);
   for (let x = 0; x <= SCENE.w; x += 10) ctx.lineTo(x, bedY(spot, x) - 2);
   ctx.lineTo(SCENE.w, VIEW_H);
   ctx.closePath();
   ctx.fill();
+  ctx.globalAlpha = 1;
 }
 
 function drawWeeds(ctx, spot, t, colour, alpha, step, scale) {
@@ -88,14 +96,19 @@ function drawBridgeStones(ctx, spot) {
     ctx.lineWidth = 2;
     ctx.strokeRect(x, y, w, h);
   }
-  // The broken arch curve.
-  const ax = 560;
-  const ay = bedY(spot, ax) - 80;
-  ctx.strokeStyle = '#6b6a62';
-  ctx.lineWidth = 16;
-  ctx.beginPath();
-  ctx.arc(ax, ay + 40, 70, Math.PI * 1.08, Math.PI * 1.62);
-  ctx.stroke();
+  // A toppled column lying across the stones.
+  const ax = 640;
+  const ay = bedY(spot, ax) - 30;
+  ctx.save();
+  ctx.translate(ax, ay);
+  ctx.rotate(-0.35);
+  ctx.fillStyle = '#6b6a62';
+  ctx.fillRect(-70, -12, 140, 24);
+  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  ctx.fillRect(-70, -12, 140, 6);
+  ctx.fillStyle = '#4b7a3e';
+  ctx.fillRect(-60, -15, 50, 4);
+  ctx.restore();
 }
 
 function drawSpring(ctx, spot, t) {

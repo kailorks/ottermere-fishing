@@ -37,8 +37,8 @@ export function drawLedgerPanel(ctx, g) {
   }
 
   const L = g.ledger;
-  text(ctx, 'CATCH LEDGER', px + 16, 46, 25, INK, { weight: 'bold' });
-  text(ctx, `Day ${g.day} · ${formatClock(g.minutes)}`, px + pw - 14, 46, 16, '#6a5238', { align: 'right' });
+  text(ctx, 'CATCH LEDGER', px + 16, 46, 22, INK, { weight: 'bold' });
+  text(ctx, `Day ${g.day} · ${formatClock(g.minutes)}`, px + pw - 14, 46, 14, '#6a5238', { align: 'right' });
   ctx.fillStyle = '#b4472e';
   ctx.fillRect(px + 16, 56, pw - 32, 2.5);
 

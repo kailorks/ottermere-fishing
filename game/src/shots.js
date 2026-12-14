@@ -63,7 +63,8 @@ const SCENES = {
       owned: { rods: ['reed', 'ash'], lures: ['worm', 'dough', 'spoon'] } });
     for (const [id, kg, m, s] of [
       ['reed-perch', 0.74, hm(5, 52), 'reeds'], ['copper-sunfish', 0.42, hm(9, 31), 'reeds'], ['reed-perch', 0.58, hm(10, 4), 'reeds'],
-      ['slate-bream', 1.62, hm(13, 18), 'bridge'], ['ghost-carp', 5.85, hm(15, 40), 'bridge'], ['needle-pike', 2.24, hm(17, 55), 'bridge'],
+      ['slate-bream', 1.62, hm(13, 18), 'bridge'], ['slate-bream', 1.18, hm(14, 2), 'bridge'], ['ghost-carp', 5.85, hm(15, 40), 'bridge'],
+      ['reed-perch', 0.81, hm(16, 47), 'bridge'], ['needle-pike', 2.24, hm(17, 55), 'bridge'],
     ]) land(g, id, kg, m, s);
     const pike = makeFish(SPECIES_BY_ID['needle-pike'], g.rng, SPOT_BY_ID.bridge);
     pike.kg = 3.86;

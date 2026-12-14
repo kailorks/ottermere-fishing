@@ -29,9 +29,9 @@ export function drawScene(ctx, g) {
   drawSky(ctx, pal, g.minutes, t);
   drawHills(ctx, pal, t);
   drawFarWater(ctx, pal, g.minutes, t);
-  drawShoreline(ctx, spot, pal, t);
   drawUnderwater(ctx, pal, g.minutes, t);
   drawLakebed(ctx, spot, pal, t);
+  drawShoreline(ctx, spot, pal, t);
 
   const hooked = g.fight ? g.fight.fish : g.landing ? g.landing.fish : null;
   for (const f of g.fish) {
@@ -127,6 +127,12 @@ function drawFightLine(ctx, g, tip, fish, t) {
     ctx.fillStyle = 'rgba(255,255,255,0.7)';
     for (let i = 0; i < 4; i++) ctx.fillRect(entry.x - 6 + Math.sin(t * 40 + i) * 6, SURFACE_Y - 2 - i * 2, 3, 2);
   }
+  // A pale halo keeps the hooked fish readable against dark water.
+  const halo = ctx.createRadialGradient(fish.x, fish.y, 10, fish.x, fish.y, fish.len * 0.75);
+  halo.addColorStop(0, 'rgba(210,240,255,0.22)');
+  halo.addColorStop(1, 'rgba(210,240,255,0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(fish.x - fish.len, fish.y - fish.len, fish.len * 2, fish.len * 2);
   drawFish(ctx, fish.species, fish.x, fish.y, fish.len * 1.08, fish.phase, {
     facing: -1, wag: f.mode === 'rest' ? 0.6 : 1.8, mouthOpen: true,
   });

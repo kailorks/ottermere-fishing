@@ -68,6 +68,22 @@ export function drawSky(ctx, pal, minutes, t) {
   }
 
   drawClouds(ctx, pal, t);
+  if (!pal.night) drawBirds(ctx, pal, t);
+}
+
+function drawBirds(ctx, pal, t) {
+  ctx.strokeStyle = pal.light < 0.75 ? 'rgba(40,30,50,0.7)' : 'rgba(40,50,60,0.6)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 4; i++) {
+    const x = ((t * 18 + i * 60) % (SCENE.w + 200)) - 100 + i * 30;
+    const y = 150 + i * 14 + Math.sin(t + i) * 6;
+    const flap = Math.sin(t * 6 + i * 2) * 5;
+    ctx.beginPath();
+    ctx.moveTo(x - 9, y - flap);
+    ctx.quadraticCurveTo(x - 4, y - 3, x, y);
+    ctx.quadraticCurveTo(x + 4, y - 3, x + 9, y - flap);
+    ctx.stroke();
+  }
 }
 
 function drawClouds(ctx, pal, t) {
