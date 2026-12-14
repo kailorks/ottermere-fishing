@@ -36,19 +36,27 @@ function drawTopBar(ctx, g) {
   text(ctx, '05', x0 - 24, 27, 13, '#cfd6e6');
   text(ctx, '23', x0 + w + 6, 27, 13, '#cfd6e6');
   const weather = weatherNow();
-  drawWeatherIcon(ctx, weather.id, 652, 23);
+  drawWeatherIcon(ctx, weather.id, 652, 23, 1, pal.night);
   text(ctx, weather.name, 670, 29, 16, '#e6eef6');
   const spot = spotOf(g);
   text(ctx, spot.name, SCENE.w - 16, 30, 19, '#d8f1ff', { align: 'right', weight: 'bold' });
 }
 
 /** A small glyph for the day's weather: sun, cloud, rain cloud or mist lines. */
-export function drawWeatherIcon(ctx, id, x, y, s = 1) {
+export function drawWeatherIcon(ctx, id, x, y, s = 1, night = false) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
   ctx.lineCap = 'round';
-  if (id === 'clear') {
+  if (id === 'clear' && night) {
+    // A clear night: a crescent moon.
+    ctx.fillStyle = '#eef0ff';
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, Math.PI * 0.35, Math.PI * 1.65, false);
+    ctx.arc(3.5, -1, 6.5, Math.PI * 1.45, Math.PI * 0.55, true);
+    ctx.closePath();
+    ctx.fill();
+  } else if (id === 'clear') {
     ctx.fillStyle = '#ffd36a';
     ctx.strokeStyle = '#ffd36a';
     ctx.lineWidth = 2;
@@ -96,29 +104,37 @@ function drawDepthDial(ctx, g) {
   const spot = spotOf(g);
   const x = SCENE.w - 30;
   const bottom = bedY(spot, x);
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(x, SURFACE_Y + 4);
-  ctx.lineTo(x, bottom - 4);
-  ctx.stroke();
+  const ppm = pxPerMetre(spot);
+  // A gauge post driven into the lake bed: weathered wood above the water, painted metre bands below.
+  const top = SURFACE_Y - 44;
+  ctx.fillStyle = '#5e4129';
+  roundRect(ctx, x - 5, top, 10, bottom - top + 8, 3);
+  ctx.fill();
+  ctx.fillStyle = '#3e2a1a';
+  roundRect(ctx, x - 7, top - 5, 14, 7, 2);
+  ctx.fill();
+  for (let m = 0; m < spot.depth; m++) {
+    const y0 = SURFACE_Y + m * ppm;
+    if (y0 >= bottom) break;
+    ctx.fillStyle = m % 2 ? '#c4553f' : '#efe4c6';
+    ctx.fillRect(x - 3.5, y0, 7, Math.min(bottom, y0 + ppm) - y0);
+  }
+  ctx.fillStyle = 'rgba(16,52,80,0.42)';
+  ctx.fillRect(x - 5, SURFACE_Y, 10, bottom - SURFACE_Y + 8);
   for (let m = 1; m <= spot.depth; m++) {
-    const y = SURFACE_Y + m * pxPerMetre(spot);
+    const y = SURFACE_Y + m * ppm;
     if (y > bottom - 6) break;
-    ctx.beginPath();
-    ctx.moveTo(x - 7, y);
-    ctx.lineTo(x, y);
-    ctx.stroke();
     text(ctx, `${m}m`, x - 10, y + 5, 13, 'rgba(255,255,255,0.75)', { align: 'right' });
   }
   const lure = lureOf(g);
   const d = lure.surface ? 0.15 : g.depth;
-  const y = SURFACE_Y + d * pxPerMetre(spot);
+  const y = SURFACE_Y + d * ppm;
+  // The hook-depth tag clipped to the post.
   ctx.fillStyle = '#ffd45a';
   ctx.beginPath();
-  ctx.moveTo(x + 2, y);
-  ctx.lineTo(x + 14, y - 7);
-  ctx.lineTo(x + 14, y + 7);
+  ctx.moveTo(x + 5, y);
+  ctx.lineTo(x + 16, y - 7);
+  ctx.lineTo(x + 16, y + 7);
   ctx.closePath();
   ctx.fill();
   if (g.phase === 'ready' || g.phase === 'charging') {

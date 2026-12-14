@@ -140,9 +140,26 @@ function drawFightLine(ctx, g, tip, fish, t) {
   drawLineSegment(ctx, tip, entry, sag, f.tension, t, shake);
   drawLineSegment(ctx, entry, mouth, sag * 0.2, f.tension, t, shake * 0.5);
   // Spray where the line cuts the surface when it is tight.
-  if (f.tension > 0.5) {
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    for (let i = 0; i < 4; i++) ctx.fillRect(entry.x - 6 + Math.sin(t * 40 + i) * 6, SURFACE_Y - 2 - i * 2, 3, 2);
+  if (f.tension > 0.45) {
+    const k = Math.min(1, (f.tension - 0.45) / 0.45);
+    // Foam where the line slices the water, and on a run a fan of spray thrown off the taut line.
+    ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.4 * k})`;
+    ctx.beginPath();
+    ctx.ellipse(entry.x + 4, SURFACE_Y + 1, 10 + 10 * k, 2.5 + 1.5 * k, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const running = f.mode === 'run' || f.mode === 'turn';
+    const n = running ? 12 : 5;
+    for (let i = 0; i < n; i++) {
+      const p = (t * 2.6 + i * 0.618) % 1;
+      const reach = 0.55 + ((i * 53) % 10) / 14;
+      const lift = 0.45 + ((i * 37) % 10) / 11;
+      const x = entry.x + 2 + p * (running ? 46 : 16) * (0.6 + k) * reach;
+      const y = SURFACE_Y - 3 - Math.sin(p * Math.PI) * (running ? 24 : 8) * (0.4 + k) * lift;
+      ctx.fillStyle = `rgba(235,248,255,${(1 - p) * (0.55 + 0.4 * k)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 1.6 + (1 - p) * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   // A pale halo keeps the hooked fish readable against dark water.
   const halo = ctx.createRadialGradient(fish.x, fish.y, 10, fish.x, fish.y, fish.len * 0.75);

@@ -48,10 +48,10 @@ export function drawShopScreen(ctx, g) {
       ctx.stroke();
       const stats = [['Reach', r.reach / 640], ['Line strength', r.strength / 2.1], ['Reel speed', r.reel / 1.3], ['Flex', 0.15 + r.flex * 2]];
       stats.forEach(([n, k], i) => {
-        text(ctx, n, c.x + 14, c.y + 92 + i * 26, 13.5, '#5a4630');
-        bar(ctx, c.x + 112, c.y + 82 + i * 26, 136, 11, k, '#c8902c', 'rgba(0,0,0,0.12)');
+        text(ctx, n, c.x + 14, c.y + 90 + i * 23, 13.5, '#5a4630');
+        bar(ctx, c.x + 112, c.y + 80 + i * 23, 136, 11, k, '#c8902c', 'rgba(0,0,0,0.12)');
       });
-      text(ctx, r.blurb, c.x + 14, c.y + 194, 12.5, '#6a5238');
+      drawCastReach(ctx, r, c.x + 14, c.y + 210, c.w - 28);
     } else {
       const l = c.item;
       ctx.save();
@@ -76,6 +76,40 @@ export function drawShopScreen(ctx, g) {
     text(ctx, label, c.x + c.w / 2, c.y + c.h - 21, 15, '#fff7e0', { align: 'center', weight: 'bold' });
   }
   if (g.shopNote) text(ctx, g.shopNote, BOX.x + BOX.w / 2, BOX.y + BOX.h - 8, 15, '#a5481c', { align: 'center', weight: 'bold' });
+}
+
+/** How far this rod throws: a skiff, a dashed arc and the splash, to the same scale for every rod. */
+function drawCastReach(ctx, rod, x, wy, w) {
+  ctx.strokeStyle = 'rgba(47,95,122,0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i <= w; i += 6) ctx.lineTo(x + i, wy + Math.sin(i * 0.18) * 1.5);
+  ctx.stroke();
+  ctx.fillStyle = '#7a5532';
+  ctx.beginPath();
+  ctx.moveTo(x, wy - 6);
+  ctx.lineTo(x + 26, wy - 6);
+  ctx.lineTo(x + 20, wy + 1);
+  ctx.lineTo(x + 5, wy + 1);
+  ctx.closePath();
+  ctx.fill();
+  const x0 = x + 22;
+  const x1 = x0 + (rod.reach / 660) * (w - 40);
+  const peak = 12 + rod.reach / 40;
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = '#b4472e';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(x0, wy - 10);
+  ctx.quadraticCurveTo((x0 + x1) / 2, wy - 10 - peak, x1, wy - 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#2f5f7a';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(x1, wy, 7, 2.5, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  text(ctx, `casts ~${Math.round(rod.reach / 52)} m`, (x0 + x1) / 2, wy - 16 - peak * 0.5, 12.5, '#a5481c', { align: 'center', weight: 'bold' });
 }
 
 function drawHeron(ctx, x, y) {

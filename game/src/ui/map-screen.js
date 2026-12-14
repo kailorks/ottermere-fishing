@@ -112,7 +112,7 @@ function drawFeedingTable(ctx, g) {
   const w = MAP.x + MAP.w - x - 28;
   let y = MAP.y + 84;
   const weather = weatherNow();
-  drawWeatherIcon(ctx, weather.id, x + 10, MAP.y + 62, 0.9);
+  drawWeatherIcon(ctx, weather.id, x + 10, MAP.y + 62, 0.9, paletteAt(g.minutes).night);
   text(ctx, `${weather.name} today: ${weather.short}`, x + 28, MAP.y + 67, 14, '#2f5f7a', { weight: 'bold' });
   text(ctx, 'FEEDING TIMES', x, y, 17, INK, { weight: 'bold' });
   const sx = x + 150;
