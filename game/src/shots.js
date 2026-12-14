@@ -1,0 +1,192 @@
+// Screenshot scenes: ?shot=<name>&seed=<n> stages a moment of a real run (a day's ledger, a fight, a landed fish,
+// the map or the shop) with the game's own state and renders it with the game's own code, then flags it ready.
+import { newGame, tick } from './session.js';
+import { makeFish, stockSpot } from './fish/fish-ai.js';
+import { startFight } from './fish/fight.js';
+import { recordCatch } from './economy/ledger.js';
+import { SPECIES_BY_ID } from './fish/species.js';
+import { SPOT_BY_ID } from './world/spots.js';
+import { startCast } from './gear/cast.js';
+import { ROD_BY_ID, LURE_BY_ID } from './gear/tackle.js';
+import { SKIFF_X, SURFACE_Y, PX_PER_METRE } from './config.js';
+import { ripple, splash, popText } from './render/particles.js';
+
+const hm = (h, m = 0) => h * 60 + m;
+
+function land(g, id, kg, minutes, spot) {
+  const e = recordCatch(g.ledger, g.journal, { species: SPECIES_BY_ID[id], kg }, minutes, spot);
+  g.coins += e.value;
+  return e;
+}
+
+/** Past days, so the journal and the purse look like a run in progress. */
+function history(g, days) {
+  const past = [
+    ['reed-perch', 0.55, hm(6, 20), 'reeds'], ['copper-sunfish', 0.31, hm(11, 5), 'reeds'], ['spring-trout', 1.2, hm(7, 40), 'spring'],
+    ['slate-bream', 1.1, hm(13, 10), 'bridge'], ['mudwhisker', 3.4, hm(21, 30), 'spring'], ['needle-pike', 2.6, hm(18, 30), 'bridge'],
+  ];
+  for (let d = 1; d < days; d++) {
+    g.ledger.day = d;
+    const before = g.ledger.worth;
+    const n = g.ledger.catches.length;
+    for (const [id, kg, m, s] of past.slice(0, 3 + d)) land(g, id, kg * (0.8 + d * 0.15), m, s);
+    g.history.push({ day: d, worth: g.ledger.worth - before, count: g.ledger.catches.length - n });
+  }
+  g.day = days;
+  g.ledger = { day: days, catches: [], lost: 0, snapped: 0, worth: 0 };
+}
+
+function setup(seed, { day, spot, minutes, rod, lure, owned }) {
+  const g = newGame(seed);
+  g.mode = 'fish';
+  history(g, day);
+  g.spotId = spot;
+  g.minutes = minutes;
+  g.rodId = rod;
+  g.lureId = lure;
+  g.owned = owned;
+  g.fish = stockSpot(SPOT_BY_ID[spot], minutes, g.rng, 8);
+  g.t = 12.3 + seed * 0.7;
+  g.notice = null;
+  return g;
+}
+
+function settle(g, seconds) {
+  // Let the water, fish and particles run with no input, at a fixed step, so the frame replays exactly.
+  for (let i = 0; i < seconds * 60; i++) tick(g, 1 / 60, { press: false, held: false });
+}
+
+const SCENES = {
+  // The cover: dusk at the Sunken Bridge, a Needle Pike on the line mid-run, the day's ledger filling up.
+  fight(seed) {
+    const g = setup(seed, { day: 3, spot: 'bridge', minutes: hm(18, 46), rod: 'ash', lure: 'spoon',
+      owned: { rods: ['reed', 'ash'], lures: ['worm', 'dough', 'spoon'] } });
+    for (const [id, kg, m, s] of [
+      ['reed-perch', 0.74, hm(5, 52), 'reeds'], ['copper-sunfish', 0.42, hm(9, 31), 'reeds'], ['reed-perch', 0.58, hm(10, 4), 'reeds'],
+      ['slate-bream', 1.62, hm(13, 18), 'bridge'], ['ghost-carp', 5.85, hm(15, 40), 'bridge'], ['needle-pike', 2.24, hm(17, 55), 'bridge'],
+    ]) land(g, id, kg, m, s);
+    const pike = makeFish(SPECIES_BY_ID['needle-pike'], g.rng, SPOT_BY_ID.bridge);
+    pike.kg = 3.86;
+    pike.len = 210;
+    pike.x = SKIFF_X + 70 + 360;
+    pike.y = SURFACE_Y + 2.3 * PX_PER_METRE;
+    g.fish.push(pike);
+    settle(g, 0.5);
+    g.fight = startFight(pike, ROD_BY_ID.ash, g.rng);
+    pike.state = 'hooked';
+    g.phase = 'fight';
+    g.fight.dist = 300;
+    g.fight.startDist = 420;
+    g.fight.mode = 'run';
+    g.fight.modeT = 99;
+    g.fight.tension = 0.8;
+    g.fight.stamina = 0.52;
+    pike.x = SKIFF_X + 70 + 300;
+    pike.y = SURFACE_Y + 2.0 * PX_PER_METRE;
+    pike.dir = 1;
+    ripple(g.particles, pike.x - 120, 1.2);
+    ripple(g.particles, pike.x - 60, 0.8, 0.3);
+    g.particles.ripples.forEach((r) => (r.age += 0.35));
+    g.notice = { text: 'Fish on! A Needle Pike.', colour: '#9af0b0', t: 0.4 };
+    return g;
+  },
+
+  // The bite: dawn mist at Coldspring Deep, a Spring Trout takes and the float plunges.
+  bite(seed) {
+    const g = setup(seed, { day: 2, spot: 'spring', minutes: hm(6, 12), rod: 'ash', lure: 'worm',
+      owned: { rods: ['reed', 'ash'], lures: ['worm', 'dough'] } });
+    land(g, 'spring-trout', 1.34, hm(5, 41), 'spring');
+    land(g, 'ember-char', 1.92, hm(5, 58), 'spring');
+    g.depth = 3.0;
+    g.cast = startCast(g.tip, ROD_BY_ID.ash, LURE_BY_ID.worm, 0.6, 3.0);
+    g.phase = 'out';
+    g.cast.phase = 'settled';
+    g.cast.x = 560;
+    g.cast.depth = 3.0;
+    g.cast.y = SURFACE_Y + 3.0 * PX_PER_METRE;
+    const trout = makeFish(SPECIES_BY_ID['spring-trout'], g.rng, SPOT_BY_ID.spring);
+    trout.kg = 1.6;
+    trout.len = 120;
+    trout.dir = -1;
+    trout.x = g.cast.x + trout.len * 0.48;
+    trout.y = g.cast.y;
+    trout.state = 'bite';
+    trout.t = 0.2;
+    trout.alpha = 1;
+    g.fish.push(trout);
+    ripple(g.particles, g.cast.x, 1.2);
+    ripple(g.particles, g.cast.x, 0.7, 0.25);
+    g.particles.ripples.forEach((r) => (r.age += 0.3));
+    return g;
+  },
+
+  // A landed Moonscale at Lantern Pier by lamplight: the catch card with its weight, length and price.
+  card(seed) {
+    const g = setup(seed, { day: 4, spot: 'pier', minutes: hm(21, 48), rod: 'heron', lure: 'jig',
+      owned: { rods: ['reed', 'ash', 'heron'], lures: ['worm', 'dough', 'spoon', 'jig'] } });
+    for (const [id, kg, m, s] of [
+      ['spring-trout', 1.48, hm(6, 2), 'spring'], ['ember-char', 2.31, hm(7, 15), 'spring'], ['reed-perch', 0.66, hm(10, 40), 'reeds'],
+      ['ghost-carp', 6.4, hm(14, 22), 'bridge'], ['needle-pike', 4.12, hm(18, 5), 'bridge'], ['lantern-eel', 1.35, hm(20, 40), 'pier'],
+      ['mudwhisker', 4.6, hm(21, 9), 'pier'],
+    ]) land(g, id, kg, m, s);
+    const moon = makeFish(SPECIES_BY_ID.moonscale, g.rng, SPOT_BY_ID.pier);
+    moon.kg = 1.94;
+    moon.len = 120;
+    const entry = land(g, 'moonscale', 1.94, hm(21, 47), 'pier');
+    g.landing = { entry, fish: moon, t: 1.2 };
+    g.card = { entry, t: 1 };
+    g.phase = 'card';
+    splash(g.particles, SKIFF_X + 160, 1, g.rng.next);
+    popText(g.particles, SKIFF_X + 160, SURFACE_Y - 60, `+${entry.value}c`);
+    settle(g, 0.3);
+    return g;
+  },
+
+  map(seed) {
+    const g = SCENES.fight(seed);
+    g.fight = null;
+    g.phase = 'ready';
+    g.fish.forEach((f) => (f.state = 'swim'));
+    g.minutes = hm(19, 2);
+    g.mode = 'map';
+    return g;
+  },
+
+  shop(seed) {
+    const g = SCENES.fight(seed);
+    g.fight = null;
+    g.phase = 'ready';
+    g.fish.forEach((f) => (f.state = 'swim'));
+    g.mode = 'shop';
+    g.shopNote = 'Heron Carbon: reach 640, line 8 kg. Casts to the far drop-off.';
+    return g;
+  },
+
+  summary(seed) {
+    const g = SCENES.card(seed);
+    g.card = null;
+    g.landing = null;
+    g.phase = 'ready';
+    g.minutes = hm(23, 30);
+    g.history.push({ day: g.day, worth: g.ledger.worth, count: g.ledger.catches.length });
+    g.mode = 'summary';
+    return g;
+  },
+
+  title(seed) {
+    const g = setup(seed, { day: 1, spot: 'reeds', minutes: hm(6, 5), rod: 'reed', lure: 'worm', owned: { rods: ['reed'], lures: ['worm'] } });
+    g.mode = 'title';
+    return g;
+  },
+};
+
+export function runShot(name, seed, render) {
+  const make = SCENES[name] || SCENES.fight;
+  const g = make(seed);
+  window.ottermere = g;
+  render(g);
+  requestAnimationFrame(() => {
+    render(g);
+    window.__shotReady = true;
+  });
+}

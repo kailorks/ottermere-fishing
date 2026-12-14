@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>fish sheet</title>
+<style>body{margin:0;background:#1d4b5c}</style></head>
+<body><canvas id="c" width="1280" height="800"></canvas>
+<script type="module">
+import { SPECIES } from '../game/src/fish/species.js';
+import { drawFish } from '../game/src/render/fish-painter.js';
+const ctx = document.getElementById('c').getContext('2d');
+const g = ctx.createLinearGradient(0, 0, 0, 800);
+g.addColorStop(0, '#2f7f8f'); g.addColorStop(1, '#0d2a3d');
+ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 800);
+SPECIES.forEach((s, i) => {
+  const x = 230 + (i % 3) * 410, y = 110 + Math.floor(i / 3) * 190;
+  drawFish(ctx, s, x, y, s.look.tail === 'eel' ? 340 : 280, 0.4, {});
+  ctx.fillStyle = '#fff'; ctx.font = '16px sans-serif'; ctx.fillText(s.name, x - 120, y + 80);
+});
+window.__shotReady = true;
+</script></body></html>
