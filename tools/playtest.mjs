@@ -1,5 +1,6 @@
 // Plays Ottermere in headless Chrome with real mouse and key events: start, set depth, cast, wait for the plunge,
-// strike, reel only while the fish rests, land it, dismiss the card, then visit the map, shop and journal.
+// strike, reel only while the fish rests, land it, dismiss the card, then visit the map, shop and journal, close the
+// day on the market board and row out into the next day's forecast weather.
 // Usage: node tools/playtest.mjs [seconds]     Prints each event and a pass/fail list.
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -155,6 +156,29 @@ await key('KeyJ', 'j');
 await sleep(250);
 check('J opens the journal', (await state()).mode === 'journal');
 await key('KeyJ', 'j');
+
+// End of the day: run the clock to 23:30, see the market board, then row out into tomorrow's forecast weather.
+await evalJs('(() => { const g = window.ottermere; g.minutes = 23 * 60 + 29.9; g.forecast = "mist"; })()');
+for (let i = 0; i < 40 && (await state()).mode !== 'summary'; i++) await sleep(100);
+check('23:30 closes the day on the market board', (await state()).mode === 'summary');
+await click(400, 300);
+await sleep(300);
+const day2 = await evalJs('(() => { const g = window.ottermere; return { mode: g.mode, day: g.day, weather: g.weatherId, worth: g.ledger.worth }; })()');
+check('the next day brings the forecast mist and a fresh ledger', day2.mode === 'fish' && day2.day === 2 && day2.weather === 'mist' && day2.worth === 0);
+// Fish a little in the mist with real input.
+const t1 = Date.now();
+let mistCasts = 0;
+while (Date.now() - t1 < 8000) {
+  const s = await state();
+  if (s.mode !== 'fish') { await key('Escape', 'Escape'); await sleep(100); continue; }
+  if (s.phase === 'ready') { await mouse('mousePressed', 400, 300); await sleep(600); await mouse('mouseReleased', 400, 300); mistCasts++; }
+  else if (s.phase === 'out' && s.bite) await click(400, 300);
+  else if (s.phase === 'fight') { await mouse(s.fightMode === 'rest' ? 'mousePressed' : 'mouseReleased', 400, 300); }
+  else if (s.phase === 'card') await click(400, 300);
+  await sleep(80);
+}
+await mouse('mouseReleased', 400, 300);
+check('casting in the mist works', mistCasts > 0);
 check('no page errors', errors.length === 0);
 if (errors.length) console.log(errors.join('\n'));
 
