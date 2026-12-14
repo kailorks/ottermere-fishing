@@ -39,7 +39,7 @@ Screenshots: `node tools/shoot.mjs` renders the game's own `?shot=` scenes; `nod
 | `game/src/economy/` | catch ledger, fishmonger's orders, tackle shop |
 | `game/src/world/` | spots, day-clock palette, day weather |
 | `game/src/render/` | sky, water, lake bed, shoreline, otter and skiff, line and float, fish painter, particles, rain and mist |
-| `game/src/ui/` | HUD, ledger panel, catch card, map, shop, journal, day summary, title |
+| `game/src/ui/` | HUD, ledger panel, catch card, map, shop, journal, day summary, title, weather icon |
 | `game/src/audio/` | Web Audio sound synthesis |
 
 MIT licensed.

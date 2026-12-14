@@ -4,7 +4,8 @@ import { newGame, tick } from './session.js';
 import { makeFish, stockSpot } from './fish/fish-ai.js';
 import { startFight } from './fish/fight.js';
 import { recordCatch } from './economy/ledger.js';
-import { makeOrder } from './economy/orders.js';
+import { makeOrder, dailyOrders } from './economy/orders.js';
+import { makeRng } from './rng.js';
 import { SPECIES_BY_ID } from './fish/species.js';
 import { SPOT_BY_ID } from './world/spots.js';
 import { startCast } from './gear/cast.js';
@@ -38,14 +39,14 @@ function history(g, days) {
   g.ledger = { day: days, catches: [], lost: 0, snapped: 0, worth: 0, orders: [], bonus: 0 };
 }
 
-function setup(seed, { day, spot, minutes, rod, lure, owned, weather = 'clear', forecast = 'clear', orders = [] }) {
+function setup(seed, { day, spot, minutes, rod, lure, owned, weather = 'clear', forecast = 'clear', orders = null }) {
   const g = newGame(seed);
   g.mode = 'fish';
   g.weatherId = weather;
   g.forecast = forecast;
   setWeather(weather);
   history(g, day);
-  g.ledger.orders = orders.map(([id, kg]) => makeOrder(SPECIES_BY_ID[id], kg));
+  g.ledger.orders = orders ? orders.map(([id, kg]) => makeOrder(SPECIES_BY_ID[id], kg)) : dailyOrders(makeRng(seed * 977 + day * 131), day);
   g.spotId = spot;
   g.minutes = minutes;
   g.rodId = rod;

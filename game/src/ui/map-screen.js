@@ -4,7 +4,7 @@ import { SPOTS } from '../world/spots.js';
 import { SPECIES } from '../fish/species.js';
 import { formatClock, paletteAt } from '../world/clock.js';
 import { weatherNow } from '../world/weather.js';
-import { drawWeatherIcon } from './hud.js';
+import { drawWeatherIcon } from './weather-icon.js';
 import { drawFishIcon } from '../render/fish-painter.js';
 import { paperCard, text, roundRect, INK } from './theme.js';
 
@@ -125,9 +125,21 @@ function drawFeedingTable(ctx, g) {
   for (const s of SPECIES) {
     const known = !!g.journal[s.id];
     drawFishIcon(ctx, s, x + 24, y + 22, s.look.tail === 'eel' ? 52 : 42, known ? {} : { silhouette: 'rgba(40,30,20,0.5)' });
-    text(ctx, known ? s.name : '???', x + 54, y + 20, 13.5, INK, { weight: 'bold' });
+    const order = (g.ledger.orders || []).find((o) => o.species === s);
+    if (order) {
+      // A row the fishmonger wants is washed gold, with the order under its feeding strip.
+      roundRect(ctx, x + 2, y + 2, w - 2, 46, 8);
+      ctx.fillStyle = order.filled ? 'rgba(63,138,58,0.13)' : 'rgba(214,150,40,0.2)';
+      ctx.fill();
+    }
+    const shown = known ? (s.name.length > 14 ? s.name.split(' ')[0] : s.name) : '???';
+    text(ctx, shown, x + 54, y + 20, 13.5, INK, { weight: 'bold' });
     const where = Object.keys(s.spots).map((id) => SPOTS.find((p) => p.id === id).name.split(' ')[0]).join(', ');
     text(ctx, where, x + 54, y + 36, 11.5, '#6a5238');
+    if (order) {
+      const label = order.filled ? `order filled ✓ +${order.bonus}c` : `ORDER ≥ ${order.minKg.toFixed(1)} kg · +${order.bonus}c`;
+      text(ctx, label, sx + sw, y + 41, 11.5, order.filled ? '#2f7a3a' : '#9a4a10', { align: 'right', weight: 'bold' });
+    }
     roundRect(ctx, sx, y + 12, sw, 14, 7);
     ctx.fillStyle = 'rgba(0,0,0,0.08)';
     ctx.fill();
@@ -137,7 +149,7 @@ function drawFeedingTable(ctx, g) {
       ctx.fillStyle = 'rgba(70,140,200,0.45)';
       ctx.fill();
     }
-    if ((weather.bite[s.id] || 1) > 1) text(ctx, '▲', sx - 10, y + 24, 12, '#2f6fb0', { align: 'center', weight: 'bold' });
+    if ((weather.bite[s.id] || 1) > 1) text(ctx, '▲', sx + sw + 10, y + 24, 12, '#2f6fb0', { align: 'center', weight: 'bold' });
     for (const [a, b] of s.hours) {
       const fa = Math.max(5, a);
       const fb = Math.min(23.5, b);

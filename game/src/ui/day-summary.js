@@ -5,7 +5,7 @@ import { bestCatch, worthByHour } from '../economy/ledger.js';
 import { drawFish, drawFishIcon } from '../render/fish-painter.js';
 import { paperCard, text, roundRect, coin, INK } from './theme.js';
 import { WEATHER_BY_ID } from '../world/weather.js';
-import { drawWeatherIcon } from './hud.js';
+import { drawWeatherIcon } from './weather-icon.js';
 
 const BOX = { x: 30, y: TOP_BAR_H + 20, w: SCENE.w - 60, h: 720 };
 
