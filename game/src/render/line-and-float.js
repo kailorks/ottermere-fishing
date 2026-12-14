@@ -13,11 +13,17 @@ function tensionColour(k) {
 export function drawLineSegment(ctx, a, b, sag, tension, t, shake = 0) {
   const mx = (a.x + b.x) / 2 + Math.sin(t * 60) * shake;
   const my = (a.y + b.y) / 2 + sag + Math.cos(t * 55) * shake;
-  ctx.strokeStyle = tensionColour(Math.min(1, tension));
-  ctx.lineWidth = 1.4 + tension * 0.8;
+  const k = Math.min(1, tension);
+  // A dark edge under the coloured line keeps it readable on bright sky and dark water alike; a tight line
+  // draws thicker and hotter.
   ctx.beginPath();
   ctx.moveTo(a.x, a.y);
   ctx.quadraticCurveTo(mx, my, b.x, b.y);
+  ctx.strokeStyle = `rgba(20,16,24,${0.25 + 0.3 * k})`;
+  ctx.lineWidth = 3 + k * 2.2;
+  ctx.stroke();
+  ctx.strokeStyle = tensionColour(k);
+  ctx.lineWidth = 1.5 + k * 1.4;
   ctx.stroke();
 }
 
