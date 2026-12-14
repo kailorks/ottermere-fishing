@@ -1,6 +1,6 @@
 // Casting: hold to swing the power meter, release to throw. The rod sets the reach, the lure how fast and how deep
 // it sinks; a bobber lure hangs at the depth dial's setting, a spoon sinks to it, a fly rides the surface.
-import { SKIFF_X, SURFACE_Y, PX_PER_METRE, SCENE } from '../config.js';
+import { SKIFF_X, SURFACE_Y, pxPerMetre, SCENE } from '../config.js';
 import { bedY } from '../render/lakebed.js';
 
 export const CHARGE_PERIOD = 1.5;
@@ -48,22 +48,22 @@ export function updateCast(c, spot, dt) {
     return null;
   }
   if (c.phase === 'sinking') {
-    const floor = (bedY(spot, c.x) - SURFACE_Y) / PX_PER_METRE - 0.25;
+    const floor = (bedY(spot, c.x) - SURFACE_Y) / pxPerMetre(spot) - 0.25;
     const goal = Math.min(c.targetDepth, floor);
     const rate = c.lure.surface ? 5 : 0.8 + c.lure.sink * 1.2;
     c.depth = Math.min(goal, c.depth + rate * dt);
     // A spoon drifts back toward the skiff a little as it flutters down.
     if (c.lure.id === 'spoon') c.x -= 6 * dt;
-    c.y = SURFACE_Y + c.depth * PX_PER_METRE;
+    c.y = SURFACE_Y + c.depth * pxPerMetre(spot);
     if (c.depth >= goal - 0.001) {
       c.phase = 'settled';
       return 'settled';
     }
   }
   if (c.phase === 'settled') {
-    const floor = (bedY(spot, c.x) - SURFACE_Y) / PX_PER_METRE - 0.25;
+    const floor = (bedY(spot, c.x) - SURFACE_Y) / pxPerMetre(spot) - 0.25;
     c.depth = Math.min(c.targetDepth, floor);
-    c.y = SURFACE_Y + c.depth * PX_PER_METRE;
+    c.y = SURFACE_Y + c.depth * pxPerMetre(spot);
   }
   return null;
 }

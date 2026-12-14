@@ -1,6 +1,6 @@
 // In-scene readouts that stay in the sky or at the edge, never over the fish: the top bar, the depth dial,
 // the cast meter with its landing mark, the fight gauges and the notice line.
-import { SCENE, SURFACE_Y, TOP_BAR_H, PX_PER_METRE, SKIFF_X } from '../config.js';
+import { SCENE, SURFACE_Y, TOP_BAR_H, pxPerMetre, SKIFF_X } from '../config.js';
 import { paletteAt, formatClock, dayProgress } from '../world/clock.js';
 import { chargePower, landingX } from '../gear/cast.js';
 import { fightCue } from '../fish/fight.js';
@@ -49,7 +49,7 @@ function drawDepthDial(ctx, g) {
   ctx.lineTo(x, bottom - 4);
   ctx.stroke();
   for (let m = 1; m <= spot.depth; m++) {
-    const y = SURFACE_Y + m * PX_PER_METRE;
+    const y = SURFACE_Y + m * pxPerMetre(spot);
     if (y > bottom - 6) break;
     ctx.beginPath();
     ctx.moveTo(x - 7, y);
@@ -59,7 +59,7 @@ function drawDepthDial(ctx, g) {
   }
   const lure = lureOf(g);
   const d = lure.surface ? 0.15 : g.depth;
-  const y = SURFACE_Y + d * PX_PER_METRE;
+  const y = SURFACE_Y + d * pxPerMetre(spot);
   ctx.fillStyle = '#ffd45a';
   ctx.beginPath();
   ctx.moveTo(x + 2, y);

@@ -8,7 +8,7 @@ import { SPECIES_BY_ID } from './fish/species.js';
 import { SPOT_BY_ID } from './world/spots.js';
 import { startCast } from './gear/cast.js';
 import { ROD_BY_ID, LURE_BY_ID } from './gear/tackle.js';
-import { SKIFF_X, SURFACE_Y, PX_PER_METRE } from './config.js';
+import { SKIFF_X, SURFACE_Y, pxPerMetre } from './config.js';
 import { ripple, splash, popText } from './render/particles.js';
 
 const hm = (h, m = 0) => h * 60 + m;
@@ -70,7 +70,7 @@ const SCENES = {
     pike.kg = 3.86;
     pike.len = 210;
     pike.x = SKIFF_X + 70 + 360;
-    pike.y = SURFACE_Y + 2.3 * PX_PER_METRE;
+    pike.y = SURFACE_Y + 2.3 * pxPerMetre(SPOT_BY_ID.bridge);
     g.fish.push(pike);
     settle(g, 0.5);
     g.fight = startFight(pike, ROD_BY_ID.ash, g.rng);
@@ -83,7 +83,7 @@ const SCENES = {
     g.fight.tension = 0.8;
     g.fight.stamina = 0.52;
     pike.x = SKIFF_X + 70 + 300;
-    pike.y = SURFACE_Y + 2.0 * PX_PER_METRE;
+    pike.y = SURFACE_Y + 2.0 * pxPerMetre(SPOT_BY_ID.bridge);
     pike.dir = 1;
     ripple(g.particles, pike.x - 120, 1.2);
     ripple(g.particles, pike.x - 60, 0.8, 0.3);
@@ -104,10 +104,10 @@ const SCENES = {
     g.cast.phase = 'settled';
     g.cast.x = 560;
     g.cast.depth = 3.0;
-    g.cast.y = SURFACE_Y + 3.0 * PX_PER_METRE;
+    g.cast.y = SURFACE_Y + 3.0 * pxPerMetre(SPOT_BY_ID.spring);
     const trout = makeFish(SPECIES_BY_ID['spring-trout'], g.rng, SPOT_BY_ID.spring);
     trout.kg = 1.6;
-    trout.len = 120;
+    trout.len = 150;
     trout.dir = -1;
     trout.x = g.cast.x + trout.len * 0.48;
     trout.y = g.cast.y;
@@ -117,7 +117,12 @@ const SCENES = {
     g.fish.push(trout);
     ripple(g.particles, g.cast.x, 1.2);
     ripple(g.particles, g.cast.x, 0.7, 0.25);
+    splash(g.particles, g.cast.x, 0.35, g.rng.next);
+    for (let i = 0; i < 8; i++) tick(g, 1 / 60, { press: false, held: false });
     g.particles.ripples.forEach((r) => (r.age += 0.3));
+    trout.state = 'bite';
+    trout.t = 0.2;
+    g.notice = null;
     return g;
   },
 
@@ -171,6 +176,16 @@ const SCENES = {
     g.minutes = hm(23, 30);
     g.history.push({ day: g.day, worth: g.ledger.worth, count: g.ledger.catches.length });
     g.mode = 'summary';
+    return g;
+  },
+
+  // An ordinary noon at the shallows before a cast: the rod's reach band and the hook-depth line.
+  play(seed) {
+    const g = setup(seed, { day: 1, spot: 'reeds', minutes: hm(12, 10), rod: 'reed', lure: 'worm', owned: { rods: ['reed'], lures: ['worm'] } });
+    land(g, 'reed-perch', 0.52, hm(6, 30), 'reeds');
+    land(g, 'copper-sunfish', 0.33, hm(10, 2), 'reeds');
+    g.depth = 1.5;
+    settle(g, 1);
     return g;
   },
 

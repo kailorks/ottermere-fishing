@@ -10,7 +10,9 @@ export const TOP_BAR_H = 46;
 // The water line and the skiff the otter fishes from.
 export const SURFACE_Y = 352;
 export const SKIFF_X = 150;
-export const PX_PER_METRE = 52; // depth scale under the surface
+export const PX_PER_METRE = 52; // nominal depth scale
+/** Pixels per metre at a spot: every spot's full depth fills the water column down to the lake bed. */
+export const pxPerMetre = (spot) => (800 - 34 - 352) / spot.depth;
 
 // Day clock: the lake opens at 05:00 and the day ends at 23:30 (minutes since midnight).
 export const DAY_START = 5 * 60;

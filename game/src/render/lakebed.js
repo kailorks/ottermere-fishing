@@ -1,10 +1,10 @@
 // The lake bed under each spot: its slope from the skiff out to deep water, sand, stones and swaying weed,
 // plus the spot's own landmark (bridge stones, the cold spring's vent, pier pilings, reed roots).
-import { SCENE, SURFACE_Y, PX_PER_METRE, VIEW_H } from '../config.js';
+import { SCENE, SURFACE_Y, pxPerMetre, VIEW_H } from '../config.js';
 
 /** Bed height in px at x for a spot: shallower by the skiff, full depth further out. */
 export function bedY(spot, x) {
-  const full = spot.depth * PX_PER_METRE;
+  const full = spot.depth * pxPerMetre(spot);
   const shelf = 0.55 + 0.45 * Math.min(1, Math.max(0, (x - 40) / 420));
   const bumps = Math.sin(x * 0.021 + spot.depth) * 8 + Math.sin(x * 0.067) * 4;
   return Math.min(VIEW_H - 6, SURFACE_Y + full * shelf + bumps);

@@ -69,7 +69,19 @@ export function drawScene(ctx, g) {
 
   drawSurfaceLine(ctx, pal, t);
   drawParticles(ctx, g.particles, t);
+  drawVignette(ctx, pal);
   ctx.restore();
+}
+
+/** Soft darkening at the frame's edges, deeper at night. */
+function drawVignette(ctx, pal) {
+  const cx = SCENE.w / 2;
+  const cy = SCENE.h * 0.48;
+  const v = ctx.createRadialGradient(cx, cy, SCENE.h * 0.38, cx, cy, SCENE.w * 0.72);
+  v.addColorStop(0, 'rgba(0,0,0,0)');
+  v.addColorStop(1, `rgba(4,8,18,${0.28 + (1 - pal.light) * 0.2})`);
+  ctx.fillStyle = v;
+  ctx.fillRect(SCENE.x, SCENE.y, SCENE.w, SCENE.h);
 }
 
 function drawCastLine(ctx, g, tip, lure, pal, t) {
@@ -136,6 +148,7 @@ function drawFightLine(ctx, g, tip, fish, t) {
   drawFish(ctx, fish.species, fish.x, fish.y, fish.len * 1.08, fish.phase, {
     facing: -1, wag: f.mode === 'rest' ? 0.6 : 1.8, mouthOpen: true,
   });
+  drawLure(ctx, lureOf(g), mouth.x - 4, mouth.y - 2, t);
 }
 
 function drawLanding(ctx, g, tip, fish, t) {

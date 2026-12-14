@@ -70,7 +70,7 @@ function drawBridgeArch(ctx, pal) {
   // Voussoir lines on the arch.
   ctx.strokeStyle = shade;
   ctx.lineWidth = 2;
-  for (let k = 1; k < 8; k++) {
+  for (let k = 2; k < 7; k++) {
     const a = Math.PI + (k / 8) * Math.PI;
     ctx.beginPath();
     ctx.moveTo(774 + Math.cos(a) * 62, top + 58 + Math.sin(a) * 62);

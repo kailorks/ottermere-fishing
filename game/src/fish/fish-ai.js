@@ -1,6 +1,6 @@
 // The fish under the skiff: who swims at this spot and hour, how they cruise their depth band, and how one of them
 // notices the lure, circles in, nibbles (the bobber twitches) and finally bites (the bobber plunges).
-import { SCENE, SURFACE_Y, PX_PER_METRE, SKIFF_X } from '../config.js';
+import { SCENE, SURFACE_Y, pxPerMetre, SKIFF_X } from '../config.js';
 import { SPECIES, appetiteAt } from './species.js';
 import { bedY } from '../render/lakebed.js';
 
@@ -22,7 +22,7 @@ export function makeFish(sp, rng, spot) {
     kg,
     len: fishLen(sp, kg),
     x: 300 + rng.next() * (SCENE.w - 360),
-    y: SURFACE_Y + depth * PX_PER_METRE,
+    y: SURFACE_Y + depth * pxPerMetre(spot),
     homeDepth: depth,
     dir: rng.chance(0.5) ? 1 : -1,
     speed: 18 + rng.next() * 16,
@@ -66,7 +66,7 @@ export function updateFish(fish, spot, lureState, minutes, night, rng, dt) {
     const floor = bedY(spot, f.x) - 12;
     if (f.state === 'swim') {
       f.x += f.dir * f.speed * dt;
-      const goalY = SURFACE_Y + f.homeDepth * PX_PER_METRE + Math.sin(f.phase * 0.7) * 14;
+      const goalY = SURFACE_Y + f.homeDepth * pxPerMetre(spot) + Math.sin(f.phase * 0.7) * 14;
       f.y += (Math.min(goalY, floor) - f.y) * Math.min(1, dt * 1.2);
       if (f.x > SCENE.w - 40 && f.dir > 0) f.dir = -1;
       if (f.x < SKIFF_X + 90 && f.dir < 0) f.dir = 1;
@@ -119,7 +119,7 @@ export function updateFish(fish, spot, lureState, minutes, night, rng, dt) {
       }
     } else if (f.state === 'flee') {
       f.x += f.dir * 160 * dt;
-      f.y += (SURFACE_Y + f.homeDepth * PX_PER_METRE - f.y) * dt;
+      f.y += (SURFACE_Y + f.homeDepth * pxPerMetre(spot) - f.y) * dt;
       if (f.t > 2.2) {
         f.state = 'swim';
         f.speed = 18 + rng.next() * 16;
