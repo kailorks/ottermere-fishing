@@ -1,6 +1,7 @@
 // Ottermere boots here: the canvas, the frame loop, the screens and the keys that switch between them.
 import { VIEW_W, VIEW_H, PANEL } from './config.js';
-import { newGame, tick, travel, setDepth, nextDay, spotOf, notify } from './session.js';
+import { newGame, tick, travel, setDepth, nextDay, spotOf, notify, resumeRun } from './session.js';
+import { saveRun, loadRun, clearRun, runSignature } from './save.js';
 import { makeInput } from './input.js';
 import { drawScene } from './render/scene.js';
 import { drawHud } from './ui/hud.js';
@@ -54,6 +55,10 @@ function cycleLure(g, step) {
 function handleKeys(g, input) {
   const k = input.keys;
   if (k.has('KeyN')) notify(g, toggleMute() ? 'Sound off' : 'Sound on');
+  if (g.mode === 'title' && g.resumed && k.has('Delete')) {
+    clearRun();
+    location.reload();
+  }
   if (g.mode === 'title' || g.mode === 'summary') return;
   const calm = g.mode !== 'fish' || g.phase === 'ready' || g.phase === 'out';
   if (k.has('Escape')) g.mode = 'fish';
@@ -124,7 +129,10 @@ function boot() {
     return;
   }
   const game = newGame(Number(params.get('seed')) || Math.floor(Math.random() * 1e9));
+  const saved = params.has('fresh') ? null : loadRun();
+  if (saved) resumeRun(game, saved);
   window.ottermere = game;
+  let kept = runSignature(game);
   const input = makeInput(canvas);
   canvas.addEventListener('mousedown', unlockAudio);
   let last = performance.now();
@@ -135,6 +143,12 @@ function boot() {
     handleKeys(game, fi);
     fi = handleClicks(game, fi);
     tick(game, dt, game.mode === 'fish' ? fi : { press: false, held: false });
+    // Save whenever the purse, tackle, journal, spot or day changes.
+    const sig = runSignature(game);
+    if (sig !== kept && game.mode !== 'title') {
+      kept = sig;
+      saveRun(game);
+    }
     render(game);
     requestAnimationFrame(frame);
   };

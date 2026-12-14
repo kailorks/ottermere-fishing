@@ -69,6 +69,20 @@ function endDay(g) {
   sfx('chime');
 }
 
+/** Pick up a saved run on the morning of its day: purse, tackle, journal and weather as they were. */
+export function resumeRun(g, run) {
+  Object.assign(g, {
+    day: run.day, coins: run.coins, rodId: run.rodId, lureId: run.lureId, owned: run.owned, spotId: run.spotId,
+    journal: run.journal || {}, history: run.history || [], weatherId: run.weatherId || 'clear',
+    forecast: run.forecast || 'clear', depth: run.depth || 1.2, resumed: true,
+  });
+  g.minutes = DAY_START + 30;
+  g.ledger = newLedger(g.day);
+  g.ledger.orders = dailyOrders(makeRng(g.seed * 977 + g.day * 131), g.day);
+  setWeather(g.weatherId);
+  g.fish = stockSpot(spotOf(g), g.minutes, g.rng);
+}
+
 export function nextDay(g) {
   g.day += 1;
   g.minutes = DAY_START + 30;

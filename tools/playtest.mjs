@@ -179,6 +179,12 @@ while (Date.now() - t1 < 8000) {
 }
 await mouse('mouseReleased', 400, 300);
 check('casting in the mist works', mistCasts > 0);
+// The run is kept: reload the page and the title offers day 2 with the purse and journal as they were.
+const kept = await evalJs('(() => { const g = window.ottermere; return { coins: g.coins, journal: Object.keys(g.journal).length }; })()');
+await send('Page.reload');
+await sleep(1500);
+const back = await evalJs('(() => { const g = window.ottermere; return { mode: g.mode, resumed: !!g.resumed, day: g.day, coins: g.coins, journal: Object.keys(g.journal).length, weather: g.weatherId }; })()');
+check('a reload resumes the run on its saved day', back.mode === 'title' && back.resumed && back.day === 2 && back.coins === kept.coins && back.journal === kept.journal && back.weather === 'mist');
 check('no page errors', errors.length === 0);
 if (errors.length) console.log(errors.join('\n'));
 
