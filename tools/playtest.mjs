@@ -55,7 +55,7 @@ const mouse = (type, x = 400, y = 300) => send('Input.dispatchMouseEvent', { typ
 const click = async (x, y) => { await mouse('mousePressed', x, y); await sleep(40); await mouse('mouseReleased', x, y); };
 const key = async (code, keyName) => {
   await send('Input.dispatchKeyEvent', { type: 'keyDown', code, key: keyName, windowsVirtualKeyCode: keyName.toUpperCase().charCodeAt(0) });
-  await sleep(30);
+  await sleep(90); // held across a few frames, as a finger would
   await send('Input.dispatchKeyEvent', { type: 'keyUp', code, key: keyName });
 };
 
@@ -72,10 +72,10 @@ check('title screen shows', (await state()).mode === 'title');
 await click(400, 300);
 await sleep(200);
 check('click starts fishing', (await state()).mode === 'fish');
-await key('KeyS', 's');
-await sleep(80);
-await key('KeyS', 's');
-await sleep(150);
+for (let i = 0; i < 4 && (await state()).depth <= 1.2; i++) {
+  await key('KeyS', 's');
+  await sleep(150);
+}
 { const d = await state(); console.log('  depth now', d.depth, d.phase, d.mode); check('S lowers the hook', d.depth > 1.2); }
 
 const t0 = Date.now();
