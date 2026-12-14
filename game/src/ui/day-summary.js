@@ -4,6 +4,8 @@ import { SCENE, TOP_BAR_H, DAY_START, DAY_END } from '../config.js';
 import { bestCatch, worthByHour } from '../economy/ledger.js';
 import { drawFish, drawFishIcon } from '../render/fish-painter.js';
 import { paperCard, text, roundRect, coin, INK } from './theme.js';
+import { WEATHER_BY_ID } from '../world/weather.js';
+import { drawWeatherIcon } from './hud.js';
 
 const BOX = { x: 30, y: TOP_BAR_H + 20, w: SCENE.w - 60, h: 720 };
 
@@ -14,6 +16,15 @@ export function drawDaySummary(ctx, g) {
   const L = g.ledger;
   text(ctx, `DAY ${L.day} IS DONE`, BOX.x + 34, BOX.y + 50, 30, INK, { weight: 'bold' });
   text(ctx, 'Market board, Ottermere landing', BOX.x + 34, BOX.y + 76, 16, '#6a5238');
+  // Tomorrow's weather, so the evening can plan the morning's spot and lure.
+  const fc = WEATHER_BY_ID[g.forecast] || WEATHER_BY_ID.clear;
+  const right = BOX.x + BOX.w - 34;
+  roundRect(ctx, right - 420, BOX.y + 24, 420, 66, 10);
+  ctx.fillStyle = 'rgba(47,95,122,0.82)';
+  ctx.fill();
+  drawWeatherIcon(ctx, fc.id, right - 392, BOX.y + 50, 1.3);
+  text(ctx, `TOMORROW: ${fc.name.toUpperCase()}`, right - 364, BOX.y + 52, 17, '#fff4d6', { weight: 'bold' });
+  text(ctx, fc.note, right - 364, BOX.y + 74, 12.5, '#d8ecf5');
 
   // Sales list grouped by species.
   const groups = {};

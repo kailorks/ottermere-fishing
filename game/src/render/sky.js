@@ -36,6 +36,8 @@ export function drawSky(ctx, pal, minutes, t) {
   }
 
   const sun = sunPosition(minutes);
+  // Cloud cover veils the sun or moon.
+  ctx.globalAlpha = pal.weather ? pal.weather.sun : 1;
   if (sun.kind === 'sun') {
     const low = 1 - sun.lift;
     const core = low > 0.6 ? '#ffb057' : low > 0.3 ? '#ffe08a' : '#fff6d8';
@@ -67,8 +69,9 @@ export function drawSky(ctx, pal, minutes, t) {
     }
   }
 
+  ctx.globalAlpha = 1;
   drawClouds(ctx, pal, t);
-  if (!pal.night) drawBirds(ctx, pal, t);
+  if (!pal.night && !(pal.weather && pal.weather.rain)) drawBirds(ctx, pal, t);
 }
 
 function drawBirds(ctx, pal, t) {
@@ -87,11 +90,25 @@ function drawBirds(ctx, pal, t) {
 }
 
 function drawClouds(ctx, pal, t) {
-  const tint = pal.night ? 'rgba(90,100,150,0.35)' : pal.light < 0.75 ? 'rgba(255,190,170,0.55)' : 'rgba(255,255,255,0.75)';
-  const shade = pal.night ? 'rgba(40,45,80,0.3)' : 'rgba(120,110,140,0.18)';
+  const cover = pal.weather ? pal.weather.cloud : 0.5;
+  const grey = pal.weather ? pal.weather.grey : 0;
+  const dull = grey > 0.3 && !pal.night;
+  const tint = pal.night ? 'rgba(90,100,150,0.35)' : dull ? 'rgba(212,217,224,0.85)'
+    : pal.light < 0.75 ? 'rgba(255,190,170,0.55)' : 'rgba(255,255,255,0.75)';
+  const shade = pal.night ? 'rgba(40,45,80,0.3)' : dull ? 'rgba(88,95,110,0.32)' : 'rgba(120,110,140,0.18)';
   const clouds = [
     [120, 120, 1.2], [420, 90, 0.9], [700, 150, 1.4], [260, 200, 0.7], [860, 80, 0.8],
-  ];
+    [560, 60, 1.5], [40, 70, 1.3], [980, 130, 1.1], [330, 150, 1.6], [770, 210, 0.9], [610, 190, 1.2],
+  ].slice(0, Math.round(3 + cover * 4));
+  if (grey > 0) {
+    // A low grey deck under the scattered clouds on dull days.
+    const deck = ctx.createLinearGradient(0, 0, 0, 230);
+    const c = pal.night ? '40,46,66' : '150,158,168';
+    deck.addColorStop(0, `rgba(${c},${0.55 * grey + 0.2})`);
+    deck.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = deck;
+    ctx.fillRect(SCENE.x, 0, SCENE.w, 230);
+  }
   for (const [cx, cy, s] of clouds) {
     const x = ((cx + t * 6 * s) % (SCENE.w + 300)) - 150;
     ctx.fillStyle = shade;

@@ -3,6 +3,7 @@
 import { PANEL } from '../config.js';
 import { paletteAt, formatClock } from '../world/clock.js';
 import { bitingAt } from '../world/spots.js';
+import { weatherNow } from '../world/weather.js';
 import { drawFishIcon } from '../render/fish-painter.js';
 import { spotOf, rodOf, lureOf } from '../session.js';
 import { text, roundRect, coin, INK, SERIF } from './theme.js';
@@ -81,7 +82,7 @@ export function drawLedgerPanel(ctx, g) {
   const pal = paletteAt(g.minutes);
   const by = 566;
   text(ctx, `${spot.name} · ${spot.depth} m`, px + 16, by, 16, INK, { weight: 'bold' });
-  text(ctx, `${pal.name}: biting now`, px + 16, by + 20, 13.5, '#6a5238');
+  text(ctx, `${pal.name} · ${weatherNow().name}: biting now`, px + 16, by + 20, 13.5, '#6a5238');
   const biting = bitingAt(spot.id, g.minutes, g.lureId).slice(0, 3);
   if (biting.length === 0) text(ctx, 'Nothing feeding. Try another spot.', px + 16, by + 44, 14, '#a5481c');
   biting.forEach((b, i) => {

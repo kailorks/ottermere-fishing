@@ -1,5 +1,6 @@
 // The ten fish of Ottermere: where they swim, when they feed, what they take and how hard they fight.
 // hours: [from, to, appetite] windows in clock hours; spots/lures: preference multipliers; depth in metres.
+import { weatherAppetite } from '../world/weather.js';
 
 export const SPECIES = [
   {
@@ -87,7 +88,7 @@ export function appetiteAt(species, minutes) {
       best = Math.max(best, w * Math.min(1, 0.45 + edge / 1.5));
     }
   }
-  return best;
+  return weatherAppetite(species, best);
 }
 
 /** Market value of a fish in coins: a base plus a price per kilogram. */

@@ -2,6 +2,7 @@
 // the cast meter with its landing mark, the fight gauges and the notice line.
 import { SCENE, SURFACE_Y, TOP_BAR_H, pxPerMetre, SKIFF_X } from '../config.js';
 import { paletteAt, formatClock, dayProgress } from '../world/clock.js';
+import { weatherNow } from '../world/weather.js';
 import { chargePower, landingX } from '../gear/cast.js';
 import { fightCue } from '../fish/fight.js';
 import { spotOf, rodOf, lureOf } from '../session.js';
@@ -29,13 +30,66 @@ function drawTopBar(ctx, g) {
   text(ctx, `Day ${g.day}`, 196, 30, 20, '#ffffff', { weight: 'bold' });
   text(ctx, `${formatClock(g.minutes)}  ${pal.name}`, 268, 30, 20, '#ffe9b8');
   // Day progress strip with sunrise and sunset marks.
-  const x0 = 450;
-  const w = 220;
+  const x0 = 444;
+  const w = 150;
   bar(ctx, x0, 17, w, 10, dayProgress(g.minutes), pal.night ? '#7d86d8' : '#ffc45a', 'rgba(255,255,255,0.15)');
   text(ctx, '05', x0 - 24, 27, 13, '#cfd6e6');
   text(ctx, '23', x0 + w + 6, 27, 13, '#cfd6e6');
+  const weather = weatherNow();
+  drawWeatherIcon(ctx, weather.id, 652, 23);
+  text(ctx, weather.name, 670, 29, 16, '#e6eef6');
   const spot = spotOf(g);
   text(ctx, spot.name, SCENE.w - 16, 30, 19, '#d8f1ff', { align: 'right', weight: 'bold' });
+}
+
+/** A small glyph for the day's weather: sun, cloud, rain cloud or mist lines. */
+export function drawWeatherIcon(ctx, id, x, y, s = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.lineCap = 'round';
+  if (id === 'clear') {
+    ctx.fillStyle = '#ffd36a';
+    ctx.strokeStyle = '#ffd36a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 8.5, Math.sin(a) * 8.5);
+      ctx.lineTo(Math.cos(a) * 11.5, Math.sin(a) * 11.5);
+      ctx.stroke();
+    }
+  } else if (id === 'mist') {
+    ctx.strokeStyle = '#dfe6ee';
+    ctx.lineWidth = 2.4;
+    for (const [dx, dy, l] of [[-9, -5, 16], [-5, 0, 18], [-10, 5, 15]]) {
+      ctx.beginPath();
+      ctx.moveTo(dx, dy);
+      ctx.lineTo(dx + l, dy);
+      ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = id === 'drizzle' ? '#b8c4d2' : '#d6dde6';
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 10, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(-4, -2, 5.5, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(3, -3, 6, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (id === 'drizzle') {
+      ctx.strokeStyle = '#8fc4ff';
+      ctx.lineWidth = 1.6;
+      for (const dx of [-6, 0, 6]) {
+        ctx.beginPath();
+        ctx.moveTo(dx, 8);
+        ctx.lineTo(dx - 2, 13);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
 }
 
 function drawDepthDial(ctx, g) {

@@ -12,8 +12,9 @@
 
 - **Cast:** hold the mouse to swing the power meter, release to throw. The rod sets the reach (a marked band on the water), the lure sets how deep and how far off fish notice it.
 - **Read the float:** nibbles only twitch it. Strike (click or Space) when it **plunges** under a bold **!**. Strike early and the fish spooks; too late and it steals the bait.
-- **Fight:** a hooked fish alternates **runs**, **rests** and **head-shakes**. Hold to reel while it rests; ease off while it runs or the line snaps; leave the line idle too long and it throws the hook. The tension gauge, the rod's bend and the line's colour all show the strain.
+- **Fight:** a hooked fish alternates **runs**, **rests** and **head-shakes**. Every run is telegraphed: the fish **turns** and thrashes for half a second first (an orange cue and a tick). Hold to reel while it rests; let go on the turn and through the run, or the line snaps (cranking against a run doubles the strain, and only the heron rod can take it); leave the line idle while it rests and it throws the hook. The tension gauge, the rod's bend and the line's colour all show the strain.
 - **Spots and times:** four spots (Reedbank Shallows, Sunken Bridge, Coldspring Deep, Lantern Pier), each with its own depth, bed and fish. Ten species feed at their own hours: pike at dawn and dusk, trout in the cold morning, eels and the rare Moonscale only by lamplight. The map (M) shows rowing times and a feeding chart.
+- **Weather:** each day draws its weather, forecast on the evening's market board. **Overcast** keeps the pike hunting all day; **drizzle** rings the water and brings trout up all day; **lake mist** wakes the eels and catfish by daylight and lets the glow jig shine as if it were night. The map's feeding chart marks who the weather has woken.
 - **Depth:** W/S (or the wheel) sets the hook depth on the dial at the edge of the water; each species swims its own band.
 - **Gear:** Heron & Hook Tackle (T) sells three rods (reach, line strength, reel speed, flex) and five lures (worm, honey dough, silver spoon, mayfly, glow jig), each loved by different fish.
 - **The day's worth:** every fish lands with a catch card (weight, length, market price) and goes into the catch ledger beside the water. At 23:30 the market board sells the day: coins by the hour, best catch, days so far. The journal (J) records every species.
@@ -35,8 +36,8 @@ Screenshots: `node tools/shoot.mjs` renders the game's own `?shot=` scenes; `nod
 | `game/src/fish/` | species table, fish behaviour (cruise, notice, nibble, bite), the fight model |
 | `game/src/gear/` | rods and lures, the cast and how a lure sinks |
 | `game/src/economy/` | catch ledger, tackle shop |
-| `game/src/world/` | spots, day-clock palette |
-| `game/src/render/` | sky, water, lake bed, shoreline, otter and skiff, line and float, fish painter, particles |
+| `game/src/world/` | spots, day-clock palette, day weather |
+| `game/src/render/` | sky, water, lake bed, shoreline, otter and skiff, line and float, fish painter, particles, rain and mist |
 | `game/src/ui/` | HUD, ledger panel, catch card, map, shop, journal, day summary, title |
 | `game/src/audio/` | Web Audio sound synthesis |
 

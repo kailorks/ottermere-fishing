@@ -10,6 +10,7 @@ import { startCast } from './gear/cast.js';
 import { ROD_BY_ID, LURE_BY_ID } from './gear/tackle.js';
 import { SKIFF_X, SURFACE_Y, pxPerMetre } from './config.js';
 import { ripple, splash, popText } from './render/particles.js';
+import { setWeather } from './world/weather.js';
 
 const hm = (h, m = 0) => h * 60 + m;
 
@@ -36,9 +37,12 @@ function history(g, days) {
   g.ledger = { day: days, catches: [], lost: 0, snapped: 0, worth: 0 };
 }
 
-function setup(seed, { day, spot, minutes, rod, lure, owned }) {
+function setup(seed, { day, spot, minutes, rod, lure, owned, weather = 'clear', forecast = 'clear' }) {
   const g = newGame(seed);
   g.mode = 'fish';
+  g.weatherId = weather;
+  g.forecast = forecast;
+  setWeather(weather);
   history(g, day);
   g.spotId = spot;
   g.minutes = minutes;
@@ -94,7 +98,7 @@ const SCENES = {
 
   // The bite: dawn mist at Coldspring Deep, a Spring Trout takes and the float plunges.
   bite(seed) {
-    const g = setup(seed, { day: 2, spot: 'spring', minutes: hm(6, 12), rod: 'ash', lure: 'worm',
+    const g = setup(seed, { day: 2, spot: 'spring', minutes: hm(6, 12), rod: 'ash', lure: 'worm', weather: 'mist',
       owned: { rods: ['reed', 'ash'], lures: ['worm', 'dough'] } });
     land(g, 'spring-trout', 1.34, hm(5, 41), 'spring');
     land(g, 'ember-char', 1.92, hm(5, 58), 'spring');
@@ -154,6 +158,9 @@ const SCENES = {
     g.phase = 'ready';
     g.fish.forEach((f) => (f.state = 'swim'));
     g.minutes = hm(19, 2);
+    // A grey evening: the map's feeding table shows the pike hunting all day under cloud.
+    g.weatherId = 'overcast';
+    setWeather('overcast');
     g.mode = 'map';
     return g;
   },
@@ -174,6 +181,7 @@ const SCENES = {
     g.landing = null;
     g.phase = 'ready';
     g.minutes = hm(23, 30);
+    g.forecast = 'drizzle';
     g.history.push({ day: g.day, worth: g.ledger.worth, count: g.ledger.catches.length });
     g.mode = 'summary';
     return g;

@@ -2,6 +2,8 @@
 // fish, the skiff and rod, the line, bobber and lure, the surface, then splashes.
 import { SCENE, SURFACE_Y, SKIFF_X } from '../config.js';
 import { paletteAt } from '../world/clock.js';
+import { weatherPalette } from '../world/weather.js';
+import { drawRain, drawMist } from './weather-fx.js';
 import { drawSky, drawHills } from './sky.js';
 import { drawFarWater, drawUnderwater, drawDepthFog, drawSurfaceLine, surfaceAt } from './water.js';
 import { drawLakebed } from './lakebed.js';
@@ -16,7 +18,7 @@ import { spotOf, rodOf, lureOf } from '../session.js';
 
 export function drawScene(ctx, g) {
   const t = g.t;
-  const pal = paletteAt(g.minutes);
+  const pal = weatherPalette(paletteAt(g.minutes));
   const spot = spotOf(g);
   const rod = rodOf(g);
   const lure = lureOf(g);
@@ -29,6 +31,7 @@ export function drawScene(ctx, g) {
   drawSky(ctx, pal, g.minutes, t);
   drawHills(ctx, pal, t);
   drawFarWater(ctx, pal, g.minutes, t);
+  drawMist(ctx, pal, t, 'far');
   drawUnderwater(ctx, pal, g.minutes, t);
   drawLakebed(ctx, spot, pal, t);
   drawShoreline(ctx, spot, pal, t);
@@ -69,6 +72,8 @@ export function drawScene(ctx, g) {
 
   drawSurfaceLine(ctx, pal, t);
   drawParticles(ctx, g.particles, t);
+  drawMist(ctx, pal, t, 'near');
+  drawRain(ctx, pal, t);
   drawVignette(ctx, pal);
   ctx.restore();
 }
@@ -146,7 +151,7 @@ function drawFightLine(ctx, g, tip, fish, t) {
   ctx.fillStyle = halo;
   ctx.fillRect(fish.x - fish.len, fish.y - fish.len, fish.len * 2, fish.len * 2);
   drawFish(ctx, fish.species, fish.x, fish.y, fish.len * 1.08, fish.phase, {
-    facing: -1, wag: f.mode === 'rest' ? 0.6 : 1.8, mouthOpen: true,
+    facing: -1, wag: f.mode === 'rest' ? 0.6 : f.mode === 'turn' ? 2.8 : 1.8, mouthOpen: true,
   });
   drawLure(ctx, lureOf(g), mouth.x - 4, mouth.y - 2, t);
 }

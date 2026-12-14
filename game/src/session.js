@@ -10,6 +10,7 @@ import { startFight, updateFight } from './fish/fight.js';
 import { newLedger, recordCatch } from './economy/ledger.js';
 import { makeParticles, updateParticles, splash, ripple, bubble, popText } from './render/particles.js';
 import { sfx } from './audio/sound-synth.js';
+import { setWeather, rollWeather, weatherNow } from './world/weather.js';
 
 export function newGame(seed = 1) {
   const rng = makeRng(seed);
@@ -20,8 +21,11 @@ export function newGame(seed = 1) {
     depth: 1.2, phase: 'ready', hold: 0, cast: null, fish: [], fight: null,
     landing: null, card: null, ledger: newLedger(1), journal: {}, history: [],
     particles: makeParticles(), notice: null, t: 0, tip: { x: SKIFF_X + 200, y: SURFACE_Y - 200 },
-    restockAt: 0, stats: { casts: 0, early: 0, missed: 0 },
+    restockAt: 0, stats: { casts: 0, early: 0, missed: 0 }, weatherId: 'clear', forecast: 'clear',
   };
+  // Day one is always clear; every later day draws its weather, forecast the evening before.
+  setWeather('clear');
+  game.forecast = rollWeather(rng);
   game.fish = stockSpot(SPOT_BY_ID[game.spotId], game.minutes, rng);
   return game;
 }
@@ -67,9 +71,12 @@ export function nextDay(g) {
   g.day += 1;
   g.minutes = DAY_START + 30;
   g.ledger = newLedger(g.day);
+  g.weatherId = g.forecast;
+  const w = setWeather(g.weatherId);
+  g.forecast = rollWeather(g.rng);
   g.fish = stockSpot(spotOf(g), g.minutes, g.rng);
   g.mode = 'fish';
-  notify(g, `Day ${g.day}. The mist lifts off Ottermere.`);
+  notify(g, `Day ${g.day}: ${w.name}. ${w.note}`);
 }
 
 /**
@@ -86,6 +93,10 @@ export function tick(g, dt, input) {
   if (g.mode !== 'fish') return;
   const spot = spotOf(g);
   const pal = paletteAt(g.minutes);
+  const weather = weatherNow();
+  // Mist dims the water like dusk: the glow jig carries, by day too.
+  const dim = pal.night || weather.dim;
+  if (weather.rain && g.rng.chance(dt * 16 * weather.rain)) ripple(g.particles, 40 + g.rng.next() * 880, 0.22);
 
   if (g.phase !== 'card' && g.phase !== 'landing') g.minutes += dt / SECONDS_PER_GAME_MINUTE;
   if (g.minutes >= DAY_END && (g.phase === 'ready' || g.phase === 'out')) {
@@ -108,14 +119,14 @@ export function tick(g, dt, input) {
 
   switch (g.phase) {
     case 'ready':
-      updateFish(g.fish, spot, null, g.minutes, pal.night, g.rng, dt);
+      updateFish(g.fish, spot, null, g.minutes, dim, g.rng, dt);
       if (input.press) {
         g.phase = 'charging';
         g.hold = 0;
       }
       break;
     case 'charging':
-      updateFish(g.fish, spot, null, g.minutes, pal.night, g.rng, dt);
+      updateFish(g.fish, spot, null, g.minutes, dim, g.rng, dt);
       g.hold += dt;
       if (!input.held) {
         g.cast = startCast(g.tip, rodOf(g), lureOf(g), chargePower(g.hold), g.depth);
@@ -131,7 +142,7 @@ export function tick(g, dt, input) {
         sfx('plop');
       }
       const lureState = g.cast.phase === 'settled' ? g.cast : null;
-      const fe = updateFish(g.fish, spot, lureState, g.minutes, pal.night, g.rng, dt);
+      const fe = updateFish(g.fish, spot, lureState, g.minutes, dim, g.rng, dt);
       if (fe === 'nibble') {
         ripple(g.particles, g.cast.x, 0.35);
         sfx('tick');
@@ -172,12 +183,16 @@ export function tick(g, dt, input) {
       break;
     }
     case 'fight': {
-      updateFish(g.fish.filter((f) => f !== g.fight.fish), spot, null, g.minutes, pal.night, g.rng, dt);
+      updateFish(g.fish.filter((f) => f !== g.fight.fish), spot, null, g.minutes, dim, g.rng, dt);
       const out = updateFight(g.fight, { reel: input.held }, g.rng, dt);
       const fish = g.fight.fish;
       if (g.fight.mode === 'shake' && g.rng.chance(dt * 6)) bubble(g.particles, fish.x, fish.y, g.rng.next);
       if (fish.y < SURFACE_Y + 50 && g.fight.mode !== 'rest' && g.rng.chance(dt * 5)) ripple(g.particles, fish.x, 0.6);
       if (input.held && g.rng.chance(dt * 10)) sfx('reel');
+      if (g.fight.changed) {
+        g.fight.changed = false;
+        if (g.fight.mode === 'turn') { sfx('tick'); splash(g.particles, fish.x, 0.25, g.rng.next); }
+      }
       if (out === 'landed') {
         const entry = recordCatch(g.ledger, g.journal, fish, g.minutes, g.spotId);
         g.coins += entry.value;

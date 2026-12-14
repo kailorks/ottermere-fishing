@@ -3,6 +3,8 @@ import { SCENE, TOP_BAR_H } from '../config.js';
 import { SPOTS } from '../world/spots.js';
 import { SPECIES } from '../fish/species.js';
 import { formatClock, paletteAt } from '../world/clock.js';
+import { weatherNow } from '../world/weather.js';
+import { drawWeatherIcon } from './hud.js';
 import { drawFishIcon } from '../render/fish-painter.js';
 import { paperCard, text, roundRect, INK } from './theme.js';
 
@@ -109,6 +111,9 @@ function drawFeedingTable(ctx, g) {
   const x = LAKE.x + LAKE.w + 36;
   const w = MAP.x + MAP.w - x - 28;
   let y = MAP.y + 84;
+  const weather = weatherNow();
+  drawWeatherIcon(ctx, weather.id, x + 10, MAP.y + 62, 0.9);
+  text(ctx, `${weather.name} today: ${weather.short}`, x + 28, MAP.y + 67, 14, '#2f5f7a', { weight: 'bold' });
   text(ctx, 'FEEDING TIMES', x, y, 17, INK, { weight: 'bold' });
   const sx = x + 150;
   const sw = w - 150;
@@ -126,6 +131,13 @@ function drawFeedingTable(ctx, g) {
     roundRect(ctx, sx, y + 12, sw, 14, 7);
     ctx.fillStyle = 'rgba(0,0,0,0.08)';
     ctx.fill();
+    // Weather that wakes a fish outside its hours shows as a pale wash across the whole strip.
+    if (weather.wake[s.id]) {
+      roundRect(ctx, sx, y + 12, sw, 14, 7);
+      ctx.fillStyle = 'rgba(70,140,200,0.45)';
+      ctx.fill();
+    }
+    if ((weather.bite[s.id] || 1) > 1) text(ctx, '▲', sx - 10, y + 24, 12, '#2f6fb0', { align: 'center', weight: 'bold' });
     for (const [a, b] of s.hours) {
       const fa = Math.max(5, a);
       const fb = Math.min(23.5, b);
